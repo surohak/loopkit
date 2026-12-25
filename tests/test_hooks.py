@@ -260,7 +260,6 @@ class StopCheckTest(HookCase):
         self.note("a.py")
         self.assertIsNone(call("stop_check", self.event(stop_hook_active=True), self.env))
         self.assertIsNone(self.stop(background_tasks=[{"id": "1"}]))
-        self.assertIsNone(self.stop(session_id="never-started"))
         self.off("stop_check")
         self.assertIsNone(self.stop())
 
@@ -273,6 +272,30 @@ class StopCheckTest(HookCase):
         self.setup_session()
         text = self.read(".loopkit", "state", "login.md")
         self.write(".loopkit/state/login.md", text.replace("## Position\n", "## Position\nStep 2 of 3\n"))
+        self.assertIsNone(self.stop())
+
+    def set_up_during_the_session(self):
+        """The session started in an empty folder, so no snapshot was taken."""
+        self.hook("session_start", self.event(source="startup"))
+        self.init()
+        self.kit("state", "new", "launch", "--title", "Notes app")
+
+    def fill_position(self, text):
+        state = self.read(".loopkit", "state", "launch.md")
+        self.write(".loopkit/state/launch.md", state.replace("## Position\n", "## Position\n%s\n" % text))
+
+    def test_project_set_up_during_the_session(self):
+        self.set_up_during_the_session()
+        output = self.stop()
+        self.assertEqual(output["decision"], "block")
+        self.assertIn("launch.md", output["reason"])
+        self.assertIsNone(self.stop())  # at most once
+
+    def test_set_up_during_the_session_then_position_goes_stale(self):
+        self.set_up_during_the_session()
+        self.fill_position("Batch 1 of 2")
+        self.assertIsNone(self.stop())
+        self.assertEqual(self.stop()["decision"], "block")  # later turn, same Position
         self.assertIsNone(self.stop())
 
     def test_no_open_state_or_no_project(self):

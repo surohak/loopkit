@@ -22,7 +22,7 @@ A regular read, a launch result, or a question about users or money. Errors and 
 
 - Read-only queries. Output holds counts and ids, no personal data.
 - A query tool that samples, caps rows or times out makes a partial answer. Say so.
-- Leave out the team's own accounts, test data and obvious bots, and say what you removed. In a young product they can be most of the traffic.
+- Leave out the team's own accounts, test data, obvious bots and the kit's own checks (requests with the check marker of the stack profile's "After launch"), and say what you removed. In a young product they can be most of the traffic. Events recorded before the app honoured the marker cannot be told apart: say so.
 
 ## Steps
 

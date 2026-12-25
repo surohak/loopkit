@@ -12,6 +12,7 @@ import os
 import re
 import sys
 import tempfile
+import unicodedata
 
 try:
     import fcntl
@@ -27,6 +28,10 @@ NOTE_FILES = ("context.md", "architecture.md", "commands.md", "troubleshooting.m
 PLUGIN_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$")
 TRAP_HEADER = "| area | rule | why | added |\n|---|---|---|---|"
+# example and stand-in addresses: they look like a contact and reach nobody
+PLACEHOLDER_RE = re.compile(r"(?:[@/.]|^)(?:example\.(?:com|org|net)|localhost)(?![a-z0-9-]|\.[a-z0-9])"
+                            r"|\.(?:example|invalid|test)(?![a-z0-9.-])"
+                            r"|placeholder|your-?(?:domain|email)|change-?me|^(?:todo|tbd)$")
 
 
 class KitError(Exception):
@@ -589,6 +594,16 @@ def cmd_trap(args):
 
 # ---------- doctor, version ----------
 
+def address_problem(value):
+    """Why users could not use this contact or public address, or None (empty is judged elsewhere)."""
+    text = str(value or "").strip()
+    plain = unicodedata.normalize("NFKC", text).lower()
+    if PLACEHOLDER_RE.search(plain):
+        return "is a placeholder: no contact or address yet"
+    if ("@" in plain or "://" in plain) and any(ord(char) > 127 for char in text):
+        return "is not plain ASCII: a look-alike character breaks the link"
+    return None
+
 def check_project(root):
     problems = []
     try:
@@ -599,6 +614,10 @@ def check_project(root):
                 "git.main", "git.flow", "hosting", "production", "data", "limits"):
         if lookup(data, key) in (None, ""):
             problems.append("config: %s is missing" % key)
+    for key in ("data.support_inbox", "hosting.production_url"):
+        why = address_problem(lookup(data, key))
+        if why:
+            problems.append("config: %s %s" % (key, why))
     stage = lookup(data, "project.stage")
     if stage and stage not in STAGES:
         problems.append("config: project.stage '%s' is not a known stage" % stage)

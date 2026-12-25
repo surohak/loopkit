@@ -44,17 +44,17 @@ No names in `.env.example`: skip. For each name in it: the value comes from the 
 
 ## 8. Contact, then deploy
 
-Users need a way to write. Put the address or form the owner named in the start list on the page (footer or menu). Not asked yet: ask once. None given: deploy, say users cannot reach the owner, and note it under "Waiting on the owner" in `.loopkit/notes/context.md`.
+Users need a way to write. Put the address or form the owner named in the start list on the page (footer or menu). Not asked yet: ask once. None given, or only a placeholder or example address: that is no contact yet. Deploy, say users cannot reach the owner, and note it under "Waiting on the owner" in `.loopkit/notes/context.md`. A placeholder the owner wants on the page may show, but it is never reported as support that works. Type the address in plain ASCII.
 
 `kit cmd deploy`, with a time limit, then the profile's deploy status check. A failed build: read the build log, fix, deploy again.
 
-Then the required look: request the production address yourself, the home page and one real flow. "Ready" means built, not working.
+Then the required look: request the production address yourself, with the profile's check marker, the home page and one real flow. "Ready" means built, not working.
 
 ## 9. Save the address and the after-launch places
 
 - `kit config set hosting.production_url <the production address, not a one-off deployment link>`. The host's own address is fine; a custom domain is a later owner task (`Decided:`).
-- `kit config set data.errors "<where errors are read>"` (at least the host's log command).
+- `kit config set data.errors "<where errors are read>"` (at least the host's log command). Run that command once first, and save it only if it ran: an empty answer is fine, a usage or unknown-flag error is not, because `health` will trust what is saved. If it cannot run now, save nothing and write it under `## Open questions`. If a guard refuses the `config set` for the words in it, edit the file instead.
 - `kit config set data.analytics "<where events are recorded>"`.
-- `kit config set data.support_inbox "<address or form the owner named>"`; none named: leave it empty and say so.
+- `kit config set data.support_inbox "<address or form the owner named>"`; none named, or only a placeholder: leave it empty and say so.
 
 Then go on to `ship` section 4, the live look. Only if the host sign-in, or a database or value the product needs, is missing: report NOT DEPLOYED with the owner's steps.

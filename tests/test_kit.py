@@ -162,6 +162,25 @@ class CommandsTest(Temp):
         self.write("loopkit.config.json", "{broken")
         self.assertEqual(self.kit("doctor").returncode, 3)
 
+    def test_doctor_flags_a_contact_that_reaches_nobody(self):
+        self.init()
+        for bad in ("support@example.com", "support\uff20example.com", "help@acme.test",
+                    "https://example.org/contact", "placeholder", "TBD"):
+            self.kit("config", "set", "data.support_inbox", bad)
+            result = self.kit("doctor")
+            self.assertEqual(result.returncode, 3, bad)
+            self.assertIn("data.support_inbox", result.stdout, bad)
+        for good in ("help@acme-notes.app", "GitHub issues", "https://acme-notes.app/contact", ""):
+            self.kit("config", "set", "data.support_inbox", good)
+            self.assertEqual(self.kit("doctor").returncode, 0, good)
+
+    def test_doctor_flags_a_look_alike_character_in_an_address(self):
+        self.init()
+        self.kit("config", "set", "hosting.production_url", "https://acme\uff0enotes.app")
+        result = self.kit("doctor")
+        self.assertEqual(result.returncode, 3)
+        self.assertIn("plain ASCII", result.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

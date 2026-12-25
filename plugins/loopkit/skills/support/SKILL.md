@@ -26,7 +26,7 @@ A new message from a user, a backlog, or a follow-up you promised.
 
 ## Steps
 
-1. **Find the cases.** Read `data.support_inbox` (the start list and first release ask for it and put it on the page; empty means users may have no way to write at all, so say that). If it is empty, ask once where users write (mail, chat, form, issues) and whether you can read it; save the answer with `kit.py config set data.support_inbox "<place>"`. If you cannot read that place, ask the owner to paste the messages.
+1. **Find the cases.** Read `data.support_inbox` (the start list and first release ask for it and put it on the page). Empty, or a placeholder or example address, means there is no contact yet: say users cannot reach the owner, keep it under "Waiting on the owner" in `.loopkit/notes/context.md`, and never report support as working. Still work any messages the owner has. Ask once where users write (mail, chat, form, issues) and whether you can read it; save the answer with `kit.py config set data.support_inbox "<place>"`. If you cannot read that place, ask the owner to paste the messages.
 2. **Order** them: paying users and anything that loses money or data first, then blocked users, then the rest.
 3. **Read the user's path** in the product's data before answering: what they did, what they got, which errors hit them, what they paid. Read-only. Their account of it may be incomplete, and so may your guess.
 4. **Name the cause**: our fault, unclear product, the user's input, or not found. "Not found" is allowed; inventing one is not.
@@ -44,7 +44,7 @@ A new message from a user, a backlog, or a follow-up you promised.
 
 ## When little is set up
 
-`data.support_inbox` empty: work from pasted messages and ask once where users write. `data.errors` empty: say the errors behind a case were not checked. No way to read production data: say the path was not checked, ask the user for what they saw, and do not claim a cause. Offer a read-only way to look up one user as a small build task.
+`data.support_inbox` empty or a placeholder: no case can arrive; work from any pasted messages and ask once where users write. `data.errors` empty: say the errors behind a case were not checked. No way to read production data: say the path was not checked, ask the user for what they saw, and do not claim a cause. Offer a read-only way to look up one user as a small build task.
 
 ## Ends with
 

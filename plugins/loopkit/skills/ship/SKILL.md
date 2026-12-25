@@ -9,7 +9,7 @@ description: Takes a finished, checked change to production and proves it works 
 
 **Permission.** A go given to `loopkit:go` or to a plan, the owner asking to ship, or a request to fix a bug covers this release. Without one, ask once before anything leaves the machine. "Don't ship" or "show me first" from the owner always wins.
 
-**Checked first.** If `loopkit:check` has not passed on the current code, run it now. After any later edit, rerun what the edit touches. Then `kit stage set ship`.
+**Checked first.** If `loopkit:check` has not run on the current code, run it now; nothing red goes out. A check it recorded as `NOT RUN` is named in the report and the release record. After any later edit, rerun what the edit touches. Then `kit stage set ship`.
 
 **First release?** If `kit config get hosting.production_url` exits 3 (empty), nothing is live: read `first-release.md` beside this file and follow it in place of sections 1 to 3.
 
@@ -41,11 +41,13 @@ A hand-written write to production data is not a migration and follows `producti
 
 Deploy failed or timed out: read the build log, fix, ship again. Never report a release from a build that only started.
 
-**Ready is not working.** Before the live look, request the production URL yourself: the home page and one real flow of what you released. A deploy counts only when both answer correctly; "not found" or an error with a ready status is a failed deploy (check the host's framework setting first).
+**Ready is not working.** Before the live look, request the production URL yourself, with the check marker of the stack profile's "After launch" part (so the look is not counted as use): the home page and one real flow of what you released. A deploy counts only when both answer correctly; "not found" or an error with a ready status is a failed deploy (check the host's framework setting first).
 
 ## 4. Live look
 
-Required after every deploy, a first release included. Give the `loopkit:checker` helper **only** the Done means lines of what you are releasing and the production URL (`kit config get hosting.production_url`), plus the test account if a line needs one. For a planned batch those are **that batch's** lines in `## Plan`; for a change without a plan, `## Done means`. Product-level lines are checked once, by `go`, after the last batch. Do not tell the checker what you built or expect; a checker that knows the answer finds it.
+Required after every deploy, a first release included. Give the `loopkit:checker` helper **only** the Done means lines of what you are releasing and the production URL (`kit config get hosting.production_url`) with the marker's query on it (for example `?loopkit_check=1`), plus the test account if a line needs one. For a planned batch those are **that batch's** lines in `## Plan`; for a change without a plan, `## Done means`. Product-level lines are checked once, by `go`, after the last batch. Do not tell the checker what you built or expect; a checker that knows the answer finds it.
+
+The checker also fails an address or link on the page that is not plain ASCII; that is yours to fix like any FAIL.
 
 - Every line PASS: the release is done. `kit stage set live`.
 - FAIL: it is yours. Fix and ship again.
@@ -62,7 +64,7 @@ A rollback does not undo a database change; added tables and columns are safe to
 
 ## 6. Record
 
-- `kit record add release --title "<what users get>; live check: passed" --src <commit SHA that is live>` (or `live check: not verified`). `--src` is the SHA only: the next `check` compares from it, and `status` reads the verdict. A deploy you rolled back gets no row.
+- `kit record add release --title "<what users get>; live check: passed" --src <commit SHA that is live>` (or `live check: not verified`), plus `; not run: <checks>` when there were any. `--src` is the SHA only: the next `check` compares from it, and `status` reads the verdict. A deploy you rolled back gets no row.
 - `## Position`: what is live, the SHA, any PR link, what was checked, what was not, `Spend:` so far.
 - Not under `go`, and this finished the state file's last task with every line passed: copy anything from `## Open questions` that still waits on the owner into `.loopkit/notes/context.md` under "Waiting on the owner", then `kit state close <key>`.
 - Commit what you just wrote (`.loopkit/` and `loopkit.config.json`, by path), so the tree is clean. `direct`: commit on main and push if there is a remote. `pr`: it goes in the next change's branch, or a small pull request if none follows.

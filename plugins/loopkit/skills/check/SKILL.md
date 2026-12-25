@@ -28,6 +28,8 @@ Checks are slow, so finish editing first. In this order:
 
 A fix after a red check: rerun the failed one, plus any check the fix could affect.
 
+**A check that cannot run now** (a machine queue, a guard outside the kit, a missing tool): wait once, up to a limit you state (10 minutes unless it normally takes longer), then record it as `NOT RUN` with the reason and carry on. Never report it as passed, because someone will rely on that word. Where this machine queues heavy checks, chain the ones above into one command so they wait once, and read each result.
+
 **A failure that may be old:** run the same test at the base commit in a temporary worktree (`git worktree add <tmp> <base>`, then remove it). If it fails there the same way, it is not this change's: note it in the report and go on. If it passes there, it is yours.
 
 **Never** skip, delete, loosen or `.only` a test, or add an ignore comment, to get green. If a test is wrong because behaviour changed on purpose, update what it expects and say so.
@@ -42,7 +44,7 @@ Read the diff for keys, tokens, passwords, connection strings, `.env` files and 
 
 ## 5. Page look (visible changes only)
 
-Start the dev server only against safe data (never production), in the background: wait up to 60 seconds for the port, and stop it after the look. Open the page at about 375 px and 1440 px wide, reached the way a user would reach it (menu, link). Look for: sideways scroll, clipped or overlapping text, broken images, unreadable contrast, buttons too small to tap, an empty and an error state. Also open the browser console. No browser tool or no safe data: write "page not checked" rather than assume.
+Start the dev server (or the built app) only against safe data (never production), in the background: wait up to 60 seconds for the port, and stop it after the look. Open the page at about 375 px and 1440 px wide, reached the way a user would reach it (menu, link). Look for: sideways scroll, clipped or overlapping text, broken images, unreadable contrast, buttons too small to tap, an empty and an error state, and addresses or links holding anything but plain ASCII (a look-alike at sign or dot arrives with pasted text and makes a dead link; fix it in the visible text and the link). Also open the browser console. No browser tool, no safe data or a server that cannot start in time: write "page NOT RUN" with the reason rather than assume.
 
 ## 6. A second pair of eyes (only for risk)
 
@@ -50,8 +52,8 @@ For changes to money, sign-in, permissions, data deletion or migrations, give th
 
 ## Result
 
-Write under `## Position` of the state file (the one you were given, `launch` under `go`): each check as passed, failed (old failure, named) or skipped (why), and the traps quoted. Then:
-- All green: hand to `loopkit:ship`.
+Write under `## Position` of the state file (the one you were given, `launch` under `go`): each check as passed, failed (old failure, named), skipped (the project has none) or NOT RUN (why), and the traps quoted. Then:
+- Nothing red: hand to `loopkit:ship`, naming any NOT RUN.
 - Red and yours: fix it (`loopkit:build` rules) and check again. A red check is work, not a report.
 - Cannot be fixed without the owner (money, a product choice, a missing secret): write it under `## Open questions` and ask.
 

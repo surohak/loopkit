@@ -33,13 +33,16 @@ Then, inside the project (steps 2-4 are for a product with a database):
    client must be generated on every build).
 5. Every product: `npm install --save-dev vitest`, and the scripts
    `"typecheck": "next typegen && tsc --noEmit"` (route types are generated, so
-   plain `tsc` fails on a fresh clone) and `"test": "vitest run --passWithNoTests"`.
-6. Component library: `npx shadcn@latest init -y -d`
+   plain `tsc` fails on a fresh clone), `"test": "vitest run --passWithNoTests"`
+   and `"test:changed": "vitest run --changed main --passWithNoTests"`.
+6. Component library: `npx shadcn@latest init -y -d` (seen December 2026: it
+   also writes `components.json`, `src/lib/utils.ts` and adds a `cn` package)
 7. `.gitignore` of this scaffold ignores `.env*`: add `!.env.example` below it.
 8. `vercel.json` at the root: `{"framework": "nextjs"}`. A host project made by
    name has the preset "Other", and then a deploy says ready while every page
    answers "not found".
-9. `.vercelignore` with the line `.loopkit`, so task notes are not uploaded.
+9. `.vercelignore` with the lines `.loopkit` and `.claude`, so task notes and
+   agent settings are not uploaded.
 10. Next writes blocks into `AGENTS.md` (again on each `dev` run). Compare
     `AGENTS.md` and `CLAUDE.md` with what the kit wrote after scaffolding and
     after the first `dev` run: keep the kit's text, and keep anything useful the
@@ -84,7 +87,7 @@ No sign-in: no auth library, no app secret, no sign-up event.
 | install | `npm install` |
 | dev | `npm run dev` |
 | test | `npm run test` |
-| test_changed | `npx vitest run --changed main --passWithNoTests` |
+| test_changed | `npm run test:changed` |
 | typecheck | `npm run typecheck` |
 | lint | `npm run lint` |
 | build | `npm run build` |
@@ -146,8 +149,10 @@ per branch, main is production) is an extra the owner can switch on later.
 
 ### Sign-in check
 `npx vercel whoami` (exit 1 when signed out). The owner runs `npx vercel login`.
-`npx vercel --version` should say 64 or later (older ones take other `logs`
-flags); if not, use `npx vercel@latest`.
+Then check which CLI answers: `npx vercel logs --help` must list a `requests`
+data source (64 or later). An older `vercel` installed globally can be the one
+that runs; then write `npx vercel@latest` wherever this profile has `npx vercel`,
+in the commands saved to the config too.
 
 ### First deploy
 Steps 2-4 only for what the product has.
@@ -173,26 +178,42 @@ expires unless claimed, still needs a database): only with the owner's yes.
 
 ### Deploy status
 The deploy command prints the deployment address. To wait for it:
-`npx vercel deploy wait <url> --timeout 10m --json` (exit 1 on time out; that is
-not "ready"). For Git deploys, ask GitHub for the deployment of the commit SHA.
+`npx vercel inspect <url> --wait --timeout 10m` (exit 1 when the time runs out,
+which is not "ready"; read the status it prints). For Git deploys, ask GitHub for
+the deployment of the commit SHA.
 
 Ready means built, not working. A deploy counts only when the production address
 answers for the home page and one real flow, for example
-`curl -s -o /dev/null -w '%{http_code}' <production url>` and the request behind
-that flow. Ready with "not found" on the home page: check the framework preset.
-To tell later which commit a deployment is, add `--meta gitSha=<commit>` when
-deploying; the release record holds it too.
+`curl -s -o /dev/null -w '%{http_code}' -H 'x-loopkit-check: 1' <production url>`
+and the request behind that flow. Ready with "not found" on the home page: check
+the framework preset. To tell later which commit a deployment is, add
+`--meta gitSha=<commit>` when deploying; the release record holds it too.
 
 ### Logs
-`npx vercel logs runtime --environment production --query 'level:error' --since 1h`
-(CLI 64+; how far back depends on the plan). Requests with status codes, static
-pages included: `npx vercel logs requests --query 'httpStatus >= 500' --since 1h`
-(rejected ones: `'httpStatus >= 400 AND httpStatus < 500'`). Build log:
-`npx vercel inspect <url> --logs`.
+The options below were checked against the help of CLI 69.10 (December 2026).
+Run a command once before saving it to the config. An old CLI reads `requests`
+as a deployment name and fails with "The --follow flag does not support
+filtering": see "Sign-in check".
+
+| What | Command |
+|---|---|
+| errors (`data.errors`) | `npx vercel logs --environment production --query 'level:error' --since 1h` |
+| every line, to prove the reading works | `npx vercel logs --environment production --since 1h` |
+| product event lines | `npx vercel logs --environment production --query 'loopkit_event' --since 1h --limit 10000` |
+| failed requests, static pages included | `npx vercel logs requests --environment production --query 'httpStatus >= 500' --since 1h` |
+| rejected requests | `npx vercel logs requests --environment production --query 'httpStatus >= 400 AND httpStatus < 500' --since 1h` |
+| build log | `npx vercel inspect <url> --logs` |
+
+How far back: runtime logs are kept **1 hour on the free (Hobby) plan**, 1 day on
+Pro, 3 days on Enterprise, 30 days with Observability Plus (vercel.com/docs/logs/runtime,
+December 2026; check it again). Older lines cannot be read, by any command. How
+long request records are kept was not confirmed: check the same page. One call
+returns 100 records unless `--limit` says more (up to 10000).
 
 ### Rollback
 `npx vercel rollback` returns to the previous production deployment;
-`npx vercel promote <url>` undoes it.
+`npx vercel promote <url>` undoes it. The free plan can only go back one
+deployment.
 
 ## Environments and secrets
 - Local values in `.env.local`, production values for migrations in
@@ -206,17 +227,25 @@ A read-only database role, its URL as `DATABASE_URL` in `.env.readonly.local`,
 SELECT queries only. Creating the role is the owner's step.
 
 ## After launch: the smallest set-up
-- **Errors:** the server logs errors with the route name; read them with the logs
-  command above. That command is `data.errors`.
+- **Errors:** the server logs errors with the route name (`console.error`); read
+  them with the errors command above. That command is `data.errors`.
 - **Events:** a small table (name, user id or empty, source, time) written by the
   server on sign-up and first real use. `data.analytics` = "events table in the
   production database". The host's analytics can be added later.
-- **No database:** write one log line per first real use (an event name, no
-  personal data). `data.analytics` = "log lines in the host's runtime logs". It
-  shows counts only, for as long as the plan keeps logs: no visitors, sources or
-  returning users. Have checks send a marker header and leave those lines out.
+- **No database:** write one log line per first real use, `loopkit_event <name>`
+  (no personal data). `data.analytics` = "log lines in the host's runtime logs".
+  It shows counts only, for as long as the plan keeps logs: no visitors, sources
+  or returning users. On the free plan that is 1 hour, so a success measure over
+  days cannot be read this way: the smallest addition is the events table, on a
+  free database plan (the owner's account), or a measure read within the hour.
+- **Checks mark themselves**, so the kit's own testing is not counted as use. A
+  request is a check when it has the header `x-loopkit-check: 1`, the query
+  `loopkit_check=1` or the cookie `loopkit_check=1`. The app keeps the query as
+  that cookie, so the page's later calls carry it, and writes no product event
+  for a check. Nothing else differs: anyone can send the marker, so no sign-in,
+  limit or price may depend on it. Browser: `<url>/?loopkit_check=1`.
 - **Users write to:** the address or form the owner names, linked in the footer.
-  That is `data.support_inbox`.
+  That is `data.support_inbox`. Plain ASCII; an example address is no contact.
 
 ## Look at it locally
 Start `dev` in the background (your tool's background option, or `&` and keep the

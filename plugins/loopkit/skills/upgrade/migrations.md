@@ -6,7 +6,7 @@ Read by `/loopkit:upgrade`. Apply every row between the project's `kit_version` 
 |---|---|---|
 | 0.1.0 | 0.2.0 | **Worked example, not a real release.** Add `data.uptime` with the value `""` to `loopkit.config.json`. Create `.loopkit/notes/runbook.md` if absent. Leave all other values as they are. |
 
-The current release is the first one, so there is nothing to apply yet. Skip any row marked as an example.
+No release so far (0.1.0, 0.1.1) changes a project's files, so there is nothing to apply yet. Skip any row marked as an example.
 
 ## For maintainers
 

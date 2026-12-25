@@ -35,6 +35,12 @@ or ask for two sentences.
    its "No database, or no sign-in" part. For every outside service (hosting, database, sign-in, payments, email,
    files, AI) say: the account or sign-in, the key and where it goes, the rough
    cost. Update "Outside services" in `.loopkit/notes/context.md`.
+   **Confirm the success measure can be read at $0** on this choice, for its
+   whole window: the profile's "After launch" part says where events go and how
+   long they are kept. If it cannot, name the smallest addition (usually one
+   events table) as a default or one of the questions, or restate the measure,
+   and write the result under "Success measure" in the context note. A measure
+   nobody can read is found out too late, after the launch it was meant to judge.
 5. **Ask the owner once** (a taste and cost choice), recommended option first.
    Under `go`, do not wait: take the recommendation, write `Decided:` and a row
    under `## Review later`.
@@ -48,7 +54,9 @@ or ask for two sentences.
 8. **Read the official quick start** of each main tool before you run anything.
    Tool commands change between versions: the profile gives the shape, the
    official page wins, and what worked is what goes into the config.
-9. **Write config** with `KIT config set <key> "<value>"`: the profile's key
+9. **Write config** with `KIT config set <key> "<value>"`, one value per call
+   (if a guard on this machine refuses a call because of words in the value, make
+   the same change in `loopkit.config.json` with the edit tool): the profile's key
    table (`stack.package_manager`, `hosting.provider`,
    `production.read_method`), `stack.profile`, and every `commands.*`. Leave a
    command empty when the project has no such step.
@@ -71,8 +79,13 @@ or ask for two sentences.
     tool's, or for longer ones run it in the background into a log and wait with a
     counted loop (there is no `timeout` command on every system). After the first
     `dev` run, compare `AGENTS.md` again.
+    **A check that cannot run now** (a machine queue, a guard outside the kit, a
+    missing tool): wait once, up to a limit you state (10 minutes unless it
+    normally takes longer), then write `NOT RUN: <check>, <reason>` under
+    `## Position` and carry on. Never report it as passed; `check` runs it later.
 12. **Commit it** (local only): add by path, check that no env file is staged,
-    message "skeleton". Later steps need a base commit.
+    message "skeleton", or "skeleton (not proven: <checks>)" when some were NOT
+    RUN. Later steps need a base commit, so this step is never skipped silently.
 13. Fill `.loopkit/notes/architecture.md` (parts, data) and `commands.md`
     (gotchas from the profile).
 

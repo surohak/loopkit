@@ -82,6 +82,11 @@ How to wait for one deployment, with a time limit.
 
 ## After launch: the smallest set-up
 Where errors are read, how product events are recorded, where users write.
+How long logs are kept on each plan, so a success measure can be read for its
+whole window. Which log commands were run once or checked against the tool's help.
+**Checks mark themselves:** the header `x-loopkit-check: 1`, the query or cookie
+`loopkit_check=1`; a marked request writes no product event, and nothing else may
+depend on the marker.
 
 ## Component library
 

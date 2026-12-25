@@ -26,7 +26,7 @@ A slice is the smallest step you can prove works: one route, one screen, one job
 - Commands come from `kit cmd <name>` (`install`, `dev`, `test`, `typecheck`...). Exit 3 means the project has none: skip it and say so. Never type a command from memory.
 - **Every command that waits has a limit.** `dev` never returns: start it in the background, wait up to 60 seconds for the port, stop it when you are done.
 - **New environment value:** add its name (no value) to `.env.example`. `ship` compares that file with the host.
-- **After-launch step** (first released batch): the events, error capture and support contact named in the plan.
+- **After-launch step** (first released batch): the events, error capture and support contact named in the plan. Events skip requests carrying the check marker (the stack profile's "After launch"), so the kit's own testing is not counted as use.
 
 ## Missing access
 

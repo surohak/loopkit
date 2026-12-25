@@ -41,7 +41,7 @@ docs/                                this file and the user guide
 
 ```json
 {
-  "kit_version": "0.1.0",
+  "kit_version": "0.1.1",
   "project": { "name": "", "one_line": "", "stage": "start" },
   "stack": { "profile": "", "package_manager": "" },
   "commands": {
@@ -60,6 +60,7 @@ docs/                                this file and the user guide
 `git.flow` is `pr` (branch, pull request, merge) or `direct` (commit to main).
 Stages: each stage skill sets `project.stage` to its own name when it starts. `ship` sets `live` after the first live look passes. `go` reads the stage to resume.
 An empty command means "this project has none": a skill skips that step and says so. A skill never hardcodes a command.
+A placeholder or example address in `data.support_inbox` counts as empty: there is no contact yet.
 
 ## The CLI: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/kit.py" <command>`
 
@@ -79,7 +80,7 @@ Python 3 standard library only. Runs from any folder inside the project (it walk
 | `record find <text>` | prints rows where any field, the type included, contains the text |
 | `record list [--type T] [--last N]` | prints the newest rows |
 | `trap add --area A --rule R --why W` / `trap list [--area A]` | writes or reads `.loopkit/traps.md` |
-| `doctor` | checks the config and the project files; lists what is missing |
+| `doctor` | checks the config and the project files; lists what is missing, and a support contact or public address that is a placeholder or not plain ASCII |
 | `version` | prints the kit version and the project's `kit_version` |
 
 Record types: `decision`, `release`, `result`, `experiment`, `support`, `incident`.
@@ -103,6 +104,13 @@ A `Status: open` line under the title (`done` when closed), then:
 6. Size the work first: small (just do it), medium (short plan in the state file), large (full path).
 7. Secrets are never printed, copied or committed. Production data is read-only unless the owner says otherwise (`production.writes_need_owner`). Database changes: additive ones (new tables, nullable columns, indexes) inside a release the owner approved are applied by the agent as status, deploy, proof by a read; anything that drops, renames or rewrites data stops for the owner with the exact plan.
 8. Plain words. Result first. No internal ids in what the owner reads.
+9. A check that cannot run now (a machine queue, a guard outside the kit, a missing tool) is waited for once, with a stated limit, then written in the state file as `NOT RUN` with the reason, and the work carries on. No stage claims a check it did not run, and a skeleton proof or commit is never skipped silently.
+10. Addresses in briefs and state files can arrive with look-alike characters (a full-width at sign). Anything shown to users has its addresses and links checked for plain ASCII before release.
+11. The kit's own visits to the live app carry the check marker the stack profile defines ("After launch"), so they are never counted as use.
+
+## Commands a session runs
+
+A machine can have guards of its own that refuse or queue commands. So: project commands are package scripts or the plain tool form, one command per call; `config set` takes one value per call. A call refused because of words inside a value is redone as an edit of the file with the edit tool. A guard that names a wrapper is obeyed, and the wrapped form is what gets saved in `commands.*`.
 
 ## Writing a skill
 

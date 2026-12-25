@@ -38,7 +38,7 @@ No config yet: run `/loopkit:start` first.
    | Problem | what they do today and why it hurts |
    | Version 1 | the smallest thing a real user would notice: what they can do |
    | Not in version 1 | the tempting things left out |
-   | Success | one number or event, with a date or a count, that what you will build can count (with nothing stored: the host's logs, and only for as long as they are kept) |
+   | Success | one number or event, with a date or a count, and how it will be read: what records it, where, and for how long that stays readable (a 7-day number needs a place that keeps 7 days; with nothing stored there are only the host's logs). The kit's own checks are left out of it. `stack` confirms this |
    | Similar, and what differs | from step 3 |
    | Riskiest assumption | the belief that sinks it if false, and the cheapest test |
    | Outside services | see below |

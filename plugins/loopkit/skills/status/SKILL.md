@@ -17,6 +17,7 @@ Answer from what is there now, not from memory. This skill only reads.
 - `kit.py state path launch`: its `## Review later`, even when closed
 - `kit.py record list --type release --last 1` (the title says whether it was checked live), and `kit.py record list --type result --last 5` for the last health run
 - `.loopkit/local/health-last-run`
+- `kit.py doctor` (it names a support contact or address that is a placeholder or not plain ASCII)
 - `git status` and the current branch; open pull requests if `git.flow` is `pr` and the tool is available
 - background tasks and helpers this session started
 
@@ -25,8 +26,9 @@ Answer from what is there now, not from memory. This skill only reads.
 1. Read the sources above. With no `loopkit.config.json`, say the project is not set up and offer `/loopkit:start`.
 2. Check what a state file claims when one command settles it: is the pull request still open, is the task still running. Files go stale.
 3. Sort each open item: done, left, running, or waiting on the owner. Everything under "Waiting on the owner" goes in "Your turn" until it is settled; whoever settles one deletes the line.
-4. Name stale things plainly: a state file untouched for weeks or finished but not closed, uncommitted changes, a release with no live check, a health run older than a week, project files behind the kit (`/loopkit:upgrade`).
-5. Print one screen.
+4. No support contact once the app is live, or only a placeholder or example address: put "users cannot reach you: give a contact address" under "Your turn", and never say support works.
+5. Name stale things plainly: a state file untouched for weeks or finished but not closed, uncommitted changes, a release with no live check, a health run older than a week, project files behind the kit (`/loopkit:upgrade`).
+6. Print one screen.
 
 ## Output
 

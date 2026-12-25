@@ -29,7 +29,9 @@ Never open `.env` or other secret files; their names are enough.
    so existing work is safe, and it git-ignores machine-only and local env
    files. If it fails, stop and show the error. Then `KIT stage set start`.
    In a repository you just made, commit these files by path: later steps need a
-   base commit. In an existing one, leave them for the first change's commit.
+   base commit. In an existing one, leave them for the first change's commit. Commit
+   `.claude/settings.json` too when the installer wrote it (it switches the kit
+   on for whoever clones); never `.claude/settings.local.json`.
 5. **Set the basics.**
    - `KIT config set project.one_line "<sentence>"`
    - `KIT config set git.main <default branch>`

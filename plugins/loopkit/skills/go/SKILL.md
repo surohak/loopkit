@@ -27,13 +27,15 @@ A bug report goes to `loopkit:fix` instead.
 
 ## 2. The start list (your FIRST reply)
 
-Reply with this before any file change, then wait for the go. It is the one moment the owner can steer for free. For a new project, read the profile in `${CLAUDE_PLUGIN_ROOT}/stacks/` you expect to use, whole. A product with no database or sign-in uses the same profile without that part.
+Reply with this before any file change, then wait for the go. One exception: the first message already gives the go (or says not to ask) and answers what the list would ask, from the spend limit and the questions ("take the defaults" answers them) to where users write. Then print the list with their answers filled in and carry on in the same turn, because a wait there asks for a yes they already gave. What they did not cover and that costs money or cannot be undone still waits.
+
+The list is the one moment the owner can steer for free. For a new project, read the profile in `${CLAUDE_PLUGIN_ROOT}/stacks/` you expect to use, whole. A product with no database or sign-in uses the same profile without that part.
 
 1. **Done means**: 1-4 lines of what a user does and sees.
 2. **Batches, in order**: each one something that can ship and be looked at. Provisional for a new project; `plan` may re-cut it.
 3. **Spend limit**: dollars per batch and in total, for paid services and paid calls. 0 if nothing needs paying.
 4. **Questions**: at most three you actually ask, each with the default you take if they say only "go". Every other choice (stack, look, sign-in, payments, hosting) is listed as a default.
-5. **Only you can do this**: for each outside service (hosting, database, sign-in provider, payments, email, file storage, any AI or other paid API): the account or sign-in, the key and where it goes, a rough monthly cost marked approximate. Always ask where users should write (it goes on the page, and it is not one of the three questions), and whether you may create a private remote repository and a test account.
+5. **Only you can do this**: for each outside service (hosting, database, sign-in provider, payments, email, file storage, any AI or other paid API): the account or sign-in, the key and where it goes, a rough monthly cost marked approximate. Always ask where users should write (it goes on the page, and it is not one of the three questions; a placeholder or example address is no contact yet), and whether you may create a private remote repository and a test account.
 6. `Assumed:` lines for anything they did not say that costs money or days.
 
 End with: one go covers every batch, releases to production, additive database changes, and spend inside the limit.
@@ -75,6 +77,6 @@ They say "stop" (or press Esc). Finish or safely abandon the step in hand (never
 - Spend against the limit.
 - `## Review later` rows, shortly, and anything still waiting on the owner.
 - After launch: `/loopkit:health` (errors since the last run), `/loopkit:support` (user cases, reply drafts), `/loopkit:analytics` (sign-ups and use against the last period). For each, one line on what it can see in this project and what it cannot.
-- No contact on the page: say "users cannot reach you" and ask for an address.
+- No contact on the page, or only a placeholder: say "users cannot reach you", ask for an address, and do not report support as working.
 
 Say "done" only when every Done means line passed.

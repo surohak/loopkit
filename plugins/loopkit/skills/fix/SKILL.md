@@ -17,7 +17,9 @@ Then write what the affected person will do and see once this is repaired (the D
 
 Known causes first: `kit trap list` and `.loopkit/notes/troubleshooting.md`.
 
-Trigger it as cheaply as possible: the screen at the user's width, a single request, a test, or a read of the record and logs (`kit config get production.read_method`; read only, copy no personal data). Where the logic can be tested, a test that fails now and passes after the repair is the best proof. If it will not happen for you, that is the first line of your report, and your confidence is not high.
+Trigger it as cheaply as possible: the screen at the user's width, a single request, a test, or a read of the record and logs (`kit config get production.read_method`; read only, copy no personal data). Where the logic can be tested, a test that fails now and passes after the repair is the best proof. If it will not happen for you, that is the first line of your report, and your confidence is not high. Requests you send to the live app carry the check marker (the stack profile's "After launch").
+
+A test or look that cannot run now (a machine queue, a guard outside the kit, a missing tool): wait once, up to a stated limit, then write it as `NOT RUN` with the reason and carry on. Never report it as passed.
 
 ## 3. Explain it
 

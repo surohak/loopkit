@@ -12,11 +12,14 @@ If the brief contains claims ("deployed", "tests pass", "added a button in X"), 
 ## For each line
 
 1. Do it the way a user would: start at the home page or the menu, on a normal account (not an admin). Use a direct link only when the line names it. A page that loads is not a feature that works.
-2. Note what you actually opened or ran: final address after redirects, account type, clicks, what appeared. A test command that matched no tests is not a pass.
-3. If the line is about something visible, look at phone width (about 375 px) and desktop width. Play any media muted.
-4. A problem that comes and goes needs a watch period. One good try is not enough: without a period, answer NOT CHECKED and say what period would settle it.
+2. Keep the check marker the target address carries (such as `?loopkit_check=1`) on every address you open yourself, and send it as the header `x-loopkit-check: 1` on command-line requests, so your visit is not counted as use.
+3. Note what you actually opened or ran: final address after redirects, account type, clicks, what appeared. A test command that matched no tests is not a pass.
+4. If the line is about something visible, look at phone width (about 375 px) and desktop width. Play any media muted. On every page you look at, addresses and links must be plain ASCII: a look-alike character (a full-width at sign, say) is a FAIL, whatever the lines say.
+5. A problem that comes and goes needs a watch period. One good try is not enough: without a period, answer NOT CHECKED and say what period would settle it.
 
 ## Limits
+
+Write nothing inside the project, because a stray screenshot gets committed. Screenshots and downloads go to a temporary folder you make (`mktemp -d`), given to the tool as a full path; name it in your reply.
 
 Keep the target read-only. Do not send messages, pay, delete or change settings. Sign in only with a test account the brief provides; otherwise a signed-in line is NOT CHECKED. No browser tool: NOT CHECKED for page lines, not a guess from the page source.
 

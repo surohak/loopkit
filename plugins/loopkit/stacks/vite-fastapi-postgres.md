@@ -29,7 +29,9 @@ Node 20.19+ or 22.12+, and uv. In `<dir>`:
    `target_metadata` to the models' metadata, or autogenerate finds nothing. In
    `pyproject.toml` set `pythonpath = ["."]` under `[tool.pytest.ini_options]`.
 4. in `frontend/`: `npm install`, `npm install --save-dev vitest`, add the
-   script `"test": "vitest run --passWithNoTests"`, then the component library:
+   scripts `"test": "vitest run --passWithNoTests"`,
+   `"test:changed": "vitest run --changed main --passWithNoTests"` and
+   `"typecheck": "tsc -b"`, then the component library:
    set up Tailwind and the path alias as shadcn's Vite page says, and run
    `npx shadcn@latest init -t vite -y`.
 5. `backend/app/main.py` with a `/health` route, one first test (pytest fails
@@ -63,8 +65,8 @@ first real use; it gives counts only, for as long as the host keeps logs.
 | install | `(cd backend && uv sync) && (cd frontend && npm install)` |
 | dev | `(cd backend && uv run --env-file .env fastapi dev app/main.py) & (cd frontend && npm run dev); wait` |
 | test | `(cd backend && uv run pytest) && (cd frontend && npm run test)` |
-| test_changed | `(cd backend && uv run pytest --testmon) && (cd frontend && npx vitest run --changed main --passWithNoTests)` |
-| typecheck | `(cd backend && uv run mypy app) && (cd frontend && npx tsc -b)` |
+| test_changed | `(cd backend && uv run pytest --testmon) && (cd frontend && npm run test:changed)` |
+| typecheck | `(cd backend && uv run mypy app) && (cd frontend && npm run typecheck)` |
 | lint | `(cd backend && uv run ruff check .) && (cd frontend && npm run lint)` |
 | build | `(cd frontend && npm run build)` |
 | deploy | `fly deploy` |
@@ -157,8 +159,15 @@ A read-only database role, its URL as `DATABASE_URL` in
 - **Events:** a small table (name, user id or empty, source, time) written by the
   API on sign-up and first real use. `data.analytics` = "events table in the
   production database".
+- **No database:** a log line `loopkit_event <name>` per first real use. The
+  logs command shows only recent lines, so a measure over days cannot be read
+  from them: add the events table.
+- **Checks mark themselves**, so the kit's own testing is not counted as use: a
+  request with the header `x-loopkit-check: 1`, the query `loopkit_check=1` or
+  the cookie `loopkit_check=1` writes no product event; the front end keeps the
+  query as that cookie. Anyone can send it, so nothing else may depend on it.
 - **Users write to:** the address or form the owner names. That is
-  `data.support_inbox`.
+  `data.support_inbox`. Plain ASCII; an example address is no contact.
 
 ## Component library
 shadcn/ui on Tailwind CSS in the front end; tokens as CSS variables.

@@ -1,6 +1,6 @@
 {
   "name": "loopkit",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "One flow for a full-stack project: idea, stack, design, build, ship, then health, support and analytics.",
   "author": {
     "name": "loopkit"

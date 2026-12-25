@@ -21,8 +21,9 @@ A regular check, a complaint, or a doubt after a release. For one known bug, use
 
 - Production is read-only here. Queries read; they never write, retry a job or call an admin action. A data fix is the owner's step unless they allowed it.
 - Never print secrets or personal data. Name a user by id.
-- An empty or cut-off result is "not checked", never "clean". Log tools time out and cap rows: split the window, and filter the rows yourself when a tool's filter returns something odd.
+- A cut-off result is "not checked", never "clean". An empty one is clean only when the same command for the same window, without the filter, returns lines (that proves the reading works) and the window is inside what the host keeps; otherwise it is "not checked". Log tools time out and cap rows: split the window, and filter the rows yourself when a tool's filter returns something odd.
 - A page that answers 200 can still be broken. Compare requests with what the data says happened.
+- Your own requests to the live app carry the check marker (the stack profile's "After launch"), so `analytics` does not count them as use.
 
 ## Steps
 
@@ -55,9 +56,9 @@ A regular check, a complaint, or a doubt after a release. For one known bug, use
 
 ## When little is set up
 
-- `data.errors` empty: read the host's logs with the command in the profile's "After launch" part and, when it works, save it with `kit.py config set data.errors "<command>"`. No way to read logs: errors are "not checked".
+- `data.errors` empty, or its command fails with a usage error: read the host's logs with the command in the profile's "Logs" part and, once it has run, save it with `kit.py config set data.errors "<command>"`. No way to read logs: errors are "not checked".
 - `data.analytics` empty: skip the sign-up and use comparison, say so, and offer the events in the profile's "After launch" part. If the user agrees, `/loopkit:build` adds them.
-- `data.support_inbox` empty: say user messages were not checked; ask where users write and save it.
+- `data.support_inbox` empty, or a placeholder or example address: there is no contact yet. Say users cannot reach the owner, ask where they should write, and save it.
 - `production.read_method` empty: check logs and live pages only, and offer a read-only way (a read-only database user or a read script). Ask before creating access.
 - `hosting.production_url` empty: there is no production to check; say so and stop.
 - A new account or paid plan is always the owner's step.

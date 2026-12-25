@@ -36,8 +36,10 @@ traps (`KIT trap list`), the config, and the code areas involved.
 4. **Put the after-launch step in the first batch that is released:** an event on
    the first real use (and on sign-up, if there is one), error capture, and a
    support contact on the page. The profile's "After launch" part says where each
-   goes; with nothing to store events in, a log line per use. The contact is the
-   address the start list asked for (not asked yet: ask now, once). None given:
+   goes; with nothing to store events in, a log line per use. Events skip requests
+   carrying the profile's check marker. The contact is the
+   address the start list asked for (not asked yet: ask now, once). None given, or
+   only a placeholder or example address:
    write it under `## Open questions` and say users cannot reach the owner.
 5. **Spend limit.** Compare the batch sums with `limits.spend_per_batch_usd` and
    `limits.spend_total_usd`. A limit the owner approved is never changed by you:

@@ -1,0 +1,11 @@
+{
+  "name": "loopkit",
+  "owner": { "name": "loopkit" },
+  "plugins": [
+    {
+      "name": "loopkit",
+      "source": "./plugins/loopkit",
+      "description": "One flow for a full-stack project: idea, stack, design, build, ship, then health, support and analytics."
+    }
+  ]
+}

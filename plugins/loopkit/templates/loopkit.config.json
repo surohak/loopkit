@@ -1,0 +1,14 @@
+{
+  "kit_version": "{{KIT_VERSION}}",
+  "project": { "name": "{{PROJECT_NAME}}", "one_line": "", "stage": "start" },
+  "stack": { "profile": "", "package_manager": "" },
+  "commands": {
+    "install": "", "dev": "", "test": "", "test_changed": "", "typecheck": "",
+    "lint": "", "build": "", "deploy": "", "migrate_status": "", "migrate_deploy": ""
+  },
+  "git": { "main": "main", "flow": "pr" },
+  "hosting": { "provider": "", "production_url": "" },
+  "production": { "read_method": "", "writes_need_owner": true },
+  "data": { "analytics": "", "errors": "", "support_inbox": "" },
+  "limits": { "spend_per_batch_usd": 0, "spend_total_usd": 0 }
+}

@@ -253,6 +253,108 @@ process id), wait up to 60 seconds until the address answers, look at 375 and
 1440 px wide, then stop it and its child processes and check that the address no
 longer answers.
 
+## CI
+`.github/workflows/ci.yml`, for GitHub. Another code host: check the provider's
+docs. With no database, drop `services`, `DATABASE_URL` and the migrate step.
+
+```yaml
+name: ci
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+    services:
+      postgres:
+        image: postgres
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx prisma7 migrate deploy
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run test
+      - run: npm run build
+```
+
+A build that needs other env values gets made-up ones here, never real ones.
+Batch 0 adds at least one test: `--passWithNoTests` keeps CI green with none.
+
+## Closed address
+- Host protection (preferred): in the project's Deployment Protection settings,
+  turn on Vercel Authentication with the scope **All Deployments**, which covers
+  the production domain too and is offered on all plans
+  (vercel.com/docs/deployment-protection, December 2026; check it). The default
+  "Standard Protection" leaves the production domain public, so it is not enough.
+- For the checker and for webhooks: "Protection Bypass for Automation" gives a
+  secret, sent as the header `x-vercel-protection-bypass` (add
+  `x-vercel-set-bypass-cookie: true` in a browser) or as the query parameter of
+  the same name for a webhook. It is a secret: keep it in a git-ignored file.
+- `hosting.preview_url` is the production domain while it is protected.
+- Prove it: without the header, the home page is refused.
+- Protection not available: send `X-Robots-Tag: noindex` on every response and
+  have the server refuse sign-up and payment until `SITE_PUBLIC` is `true`,
+  except for an account on `GATE_ALLOW_LIST` ("Selling gate").
+- `launch` opens it by switching the scope back to Standard Protection (and, if
+  the gate was used, setting `SITE_PUBLIC=true` and redeploying).
+
+## Selling gate
+`SELLING_OPEN`. The server creates an order or checkout only when it is exactly
+`true`; anything else, unset included, answers with a visible "not selling yet"
+message. The one exception: a signed-in account whose verified address is in
+`GATE_ALLOW_LIST` (comma-separated, the owner's and the test account's; set in
+the environment, never in the code; unset means nobody). Never a `NEXT_PUBLIC_`
+variable, and checked in the route, not only in the page. On a closed address
+the payment keys are test-mode ones.
+
+## Stand-ins
+Needed for payments, email, file storage, AI and other paid APIs, and any
+service whose account is not there yet. The sign-in provider too, for tests.
+- `src/lib/services/<name>/`: `index.ts` (the interface and the choice),
+  `real.ts`, `fake.ts`. The app imports only `index.ts`.
+- The fake covers success, refusal, timeout, rate limit, credit ended, and for
+  webhooks: twice, out of order, a bad signature.
+- `real.ts` when its key is set. The fake only when `USE_FAKES=true`, set locally
+  and in CI, never on a deployed address. Neither: the feature is closed with a
+  message until the real account exists.
+
+## Secret script
+`scripts/set-secret.sh`, run by the owner in their own terminal as
+`bash scripts/set-secret.sh NAME PREFIX` (PREFIX: how the provider's keys start,
+from its current page; empty when unknown).
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+name="$1"; prefix="${2:-}"
+read -rsp "Value for $name (hidden): " v; echo
+[[ -n "$v" && "$v" == "$prefix"* && "$v" != *[[:space:]]* ]] || { echo "wrong format"; exit 1; }
+[[ "${DRY_RUN:-}" == 1 ]] && { echo "format ok (dry run)"; exit 0; }
+f=.env.production.local
+touch "$f"; grep -v "^$name=" "$f" > "$f.tmp" || true
+printf '%s=%s\n' "$name" "$v" >> "$f.tmp"; mv "$f.tmp" "$f"
+printf '%s=%s\n' "$name" "$v" | npx vercel env set --file - --environment production --force >/dev/null
+echo done
+```
+
+Link the host project first, or the host line fails. A key also used locally
+goes into the local dev env file too. `env set` needs CLI 69 or later. A new value takes effect at the next deploy.
+Dry-run first: `DRY_RUN=1` with a made-up value in the provider's key format.
+
 ## Component library
 shadcn/ui on Tailwind CSS. Theme tokens are CSS variables in the global stylesheet.
 

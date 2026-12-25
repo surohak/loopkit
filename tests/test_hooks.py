@@ -46,6 +46,20 @@ class AllHooksTest(HookCase):
         self.assertEqual(sorted(seen), sorted(HOOKS))
 
 
+class NoConfigTest(HookCase):
+    def test_guards_are_silent_without_a_kit_config(self):
+        cases = [("guard_bash", {"tool_name": "Bash", "tool_input": {"command": command}})
+                 for command in ("git push origin main", "git reset --hard HEAD~1", "rm -rf .")]
+        cases += [("question_gate", {"tool_name": "AskUserQuestion",
+                                     "tool_input": {"questions": [{"question": "Tabs or spaces?"}]}}),
+                  ("stop_check", {"hook_event_name": "Stop", "stop_hook_active": False}),
+                  ("edit_note", {"tool_name": "Edit", "tool_input": {"file_path": self.path("app.py")}})]
+        for name, extra in cases:
+            with self.subTest(hook=name, payload=extra):
+                self.assertIsNone(self.hook(name, self.event(**extra)))  # hook() also asserts exit 0
+        self.assertEqual(os.listdir(self.dir), [])
+
+
 class SessionStartTest(HookCase):
     def context(self):
         output = self.hook("session_start", self.event(hook_event_name="SessionStart", source="startup"))
@@ -56,7 +70,8 @@ class SessionStartTest(HookCase):
 
     def test_outside_a_project(self):
         text = self.context()
-        self.assertIn("/loopkit:start", text)
+        self.assertIn("this project does not use it", text)
+        self.assertIn("/loopkit:start only when the owner asks", text)
         self.assertEqual(len(text.splitlines()), 1)
 
     def test_inside_a_project(self):

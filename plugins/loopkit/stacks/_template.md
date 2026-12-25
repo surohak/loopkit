@@ -88,6 +88,31 @@ whole window. Which log commands were run once or checked against the tool's hel
 `loopkit_check=1`; a marked request writes no product event, and nothing else may
 depend on the marker.
 
+## CI
+A workflow file, ready to commit, that on every push and pull request runs
+install, typecheck, lint, the tests against a real database service (leave the
+service out with no database) and the build. It holds test values only, never a
+real secret, and uses the commands above.
+
+## Closed address
+How a deployed address is made that strangers cannot use: host protection, or
+no-index plus a server-side gate that refuses sign-up and payment. Which plan it
+needs, how the checker gets past it (a gate lets an allow-listed account through), how to prove it is closed, and how
+`launch` opens it.
+
+## Selling gate
+The env name of the one server-side switch that refuses orders with a visible
+message until payments are verified, its default (closed), and the env name of
+the allow-list of accounts that pass it (config, never hard-coded).
+
+## Stand-ins
+Which outside services need a local fake, where the fake sits (same client
+interface as the real one), its failure cases, and what selects it.
+
+## Secret script
+One hidden-input script that checks the format, sets every place (local env
+file, host) and prints "done", never the value. Dry-run it with made-up values.
+
 ## Component library
 
 ## Test tools

@@ -1,6 +1,6 @@
 ---
 name: learn
-description: Turn repeated corrections and escaped bugs into one change each, and check that earlier changes worked. Use when the user says "learn from this", "what did we learn", "retro", "why does this keep happening", "I already told you", or after a painful release or bug.
+description: Turn repeated corrections and escaped bugs into one change each, and check that earlier changes worked. Use when the user says "learn from this", "what did we learn", "retro", "why does this keep happening", "I already told you", says "always do this", "for all future projects" or "do it the same way as", or after a painful release or bug.
 ---
 
 # learn
@@ -11,10 +11,21 @@ A lesson is a change that makes the next run behave differently. A summary of wh
 
 After a release or a bug that reached users, when the owner corrects the same thing twice, or on request.
 
+## A rule the owner states: at that moment
+
+"Always", "for all future" or "the same way as" is a standing rule, even said once. Do not wait for a repeat or a retro, because a rule kept only in the chat is gone in the next session.
+
+1. Write it in a tracked agent file: `AGENTS.md`, or a note it points to. For "the same way as", read that source first and write what it does.
+2. Add a test or script that fails when the rule is broken.
+3. Prove that test runs in the release check: find it in the release check's or CI's output, or break the rule once and see it fail. A check nobody runs protects nothing.
+4. Add the line to the owner's words log (`.loopkit/notes/owner-said.md`): their words, the day, the file that now carries it. Mark an older line it replaces.
+
+No check can express it (a matter of taste): say so, and keep steps 1 and 4.
+
 ## Reads
 
 - this session: the owner's corrections, repeated asks, steps done twice
-- `.loopkit/state/` files, `.loopkit/records.jsonl`, `.loopkit/traps.md`, `.loopkit/notes/`
+- `.loopkit/state/` files, `.loopkit/records.jsonl`, `.loopkit/traps.md`, `.loopkit/notes/` (the owner's words log included)
 - recent history (`git log`) for fixes and reverts
 - `kit.py` below means `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/kit.py"`
 
@@ -22,7 +33,7 @@ After a release or a bug that reached users, when the owner corrects the same th
 
 1. **Check the old lessons first** (`kit.py record find lesson`). Count each one the way it said it would be counted. Fallen: keep it. Not fallen: the change did not work, so rework it (a sharper rule, an automatic check instead of prose), do not add a second copy.
 2. **Gather signals**: the owner had to say something again; work was redone; a bug reached users; a step was skipped; a note turned out wrong.
-3. **Keep only what repeated** or cost a lot once (lost data, lost money, an outage). A one-off taste remark is not a rule.
+3. **Keep only what repeated** or cost a lot once (lost data, lost money, an outage). A one-off taste remark is not a rule (a stated standing rule is, see above).
 4. **Pick one change per lesson**, the strongest that fits:
 
    | The problem is | Change |

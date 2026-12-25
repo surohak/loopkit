@@ -2,6 +2,22 @@
 
 Each release lists what changed in the kit and, under "Project files", what `/loopkit:upgrade` changes in a project written by an older version.
 
+## 0.2.0
+
+Closes the places where the owner still had to step in between an idea and a product open to the public.
+
+- New skill `/loopkit:launch` with a launch checklist: plan against built, claims against code, then opening on the owner's yes. New stage `launch`; `live` now means "open to the public and checked". `ship` releases to a closed address until then.
+- The owner list: what only the owner can do or decide, asked before the build, slow outside reviews first. Sign-ins and keys are tested with a free call.
+- The front of the flow restates the idea first, marks unstated product choices as proposals, plans the full product by default, keeps a log of the owner's words and can follow an earlier project.
+- Plan and build: a shared first batch, stand-ins for outside services, a brief and report shape for helpers, a review of the plan before builders start, money rules for products that take or spend money.
+- Checks: attack review, screenshots opened, a real-input walk, claims traced to code, real exit status and counts.
+- Reports say per Done means line "Seen working", "Tests only" or "Not checked", with no clock-time promises.
+- After launch: `health` and `analytics` compare with outside records and the real goal, `health` checks that alerts can fire, `support` reads what was sent before sending, `learn` turns a stated standing rule into a tested one.
+- Stack profiles gain CI, closed address, selling gate, stand-ins and secret script. An allow-listed account (`GATE_ALLOW_LIST`, config) passes the gates, so sign-up, checkout and the one real order are tried before anyone else can.
+- In a folder the kit is not set up in, the session start text is one line that says so and does not invite setting it up.
+
+Project files: new config keys `project.prior`, `hosting.preview_url`, `production.public`, `limits.margin_floor`; new note `.loopkit/notes/owner-said.md`; a Skill map section in `AGENTS.md` and an Owner list section in the `launch` state file, offered as diffs.
+
 ## 0.1.1
 
 Fixes from the first real run, from one prompt to a live site.

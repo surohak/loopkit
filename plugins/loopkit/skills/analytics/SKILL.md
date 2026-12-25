@@ -15,6 +15,8 @@ A regular read, a launch result, or a question about users or money. Errors and 
 
 - `data.analytics`, `production.read_method`, `stack.profile`
 - the success measure: "Success measure" in `.loopkit/notes/context.md`, else `## Goal` in an open state file. None found: propose one and mark it `Assumed:`.
+- the real goal: what the owner said the product is for, in `.loopkit/notes/owner-said.md`
+- outside records where there are any: the dashboard or export of the payment provider, the host, mail or search
 - earlier reads (`kit.py record find analytics`) and releases in the window (`kit.py record list --type release --last 10`)
 - `kit.py` below means `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/kit.py"`
 
@@ -34,11 +36,12 @@ A regular read, a launch result, or a question about users or money. Errors and 
    - paying users and revenue, if the project has payments
    - retention: how many of an earlier group came back
    Start from the success measure; the other numbers explain why it moved. Write down how each is defined so the next read matches.
-3. **Judge the change.** Always give the raw counts, not only percentages. As a rough test, a difference between counts `a` and `b` smaller than `2 × √(a + b)` is noise: say "too few to tell". Never call a difference real on a handful of events.
-4. **Find where it breaks.** Visitor to sign-up to activation to payment: name the step that loses the most people, and check sources separately, since one source can hide another.
-5. **Check what else changed**: a release, a price, a campaign, a broken tracker. A tracker that stopped looks exactly like users leaving.
-6. **One finding**, then the action you recommend. A second only if it is urgent.
-7. **Record**: `kit.py record add result --title "analytics <window>: <finding>"`. An action you expect to move a number: `record add experiment --title "<change> should move <number> from <now>, read on <date>" --link <result id>`.
+3. **Check against outside records.** The product's own log misses what it failed to write, so compare payments, sign-ins, mails and visits with the provider's dashboard or export for the same window. A mismatch is a finding. No access: ask the owner for an export, or report "Not checked".
+4. **Judge the change.** Always give the raw counts, not only percentages. As a rough test, a difference between counts `a` and `b` smaller than `2 × √(a + b)` is noise: say "too few to tell". Never call a difference real on a handful of events. Then say what the numbers mean for the real goal: a rising count that does not serve it is not success.
+5. **Find where it breaks.** Visitor to sign-up to activation to payment: name the step that loses the most people, and check sources separately, since one source can hide another.
+6. **Check what else changed**: a release, a price, a campaign, a broken tracker. A tracker that stopped looks exactly like users leaving.
+7. **One finding**, then the action you recommend. A second only if it is urgent.
+8. **Record**: `kit.py record add result --title "analytics <window>: <finding>"`. An action you expect to move a number: `record add experiment --title "<change> should move <number> from <now>, read on <date>" --link <result id>`.
 
 ## Missing tracking
 

@@ -1,8 +1,10 @@
 # loopkit
 
-One flow for a full-stack project in Claude Code: from a one-line idea to a live app, then health, support and analytics for it.
+One flow for a full-stack project in Claude Code: from a one-line idea to an app open to the public, then health, support and analytics for it.
 
-You install it once per project. You type one prompt. It asks you only for choices, money and sign-ins, and lists them at the start.
+You install it once per project. You type one prompt. It asks you only for choices, money and sign-ins, and lists them at the start, before the build.
+
+The flow: idea, stack, design, plan, build, check, ship to a closed address, launch, then health, support and analytics.
 
 ## Install
 
@@ -31,13 +33,14 @@ For the bundled stacks: Node 20.19+ or 22.12+ (the Python stack also needs uv). 
 | Stage | Command | What you get |
 |---|---|---|
 | Start | `/loopkit:start` | config, project notes, state folder |
-| Idea | `/loopkit:idea` | who it is for, the smallest version, a success measure |
+| Idea | `/loopkit:idea` | your idea restated and confirmed, who it is for, a success measure |
 | Stack | `/loopkit:stack` | a technology choice with reasons and costs |
 | Design | `/loopkit:design` | the look, the tokens, the screens |
-| Plan | `/loopkit:plan` | batches, each with its own "Done means" lines, and what only you can do |
+| Plan | `/loopkit:plan` | batches, each with its own "Done means" lines, and the owner list |
 | Build | `/loopkit:build` | code in small checked slices |
-| Check | `/loopkit:check` | tests, types, lint, known traps, a secret look |
-| Ship | `/loopkit:ship` | commit, deploy (the first release included), a live look by an independent checker |
+| Check | `/loopkit:check` | tests, types, lint, known traps, a secret look, an attack review of risky areas |
+| Ship | `/loopkit:ship` | commit, deploy to a closed address until launch, a live look by an independent checker |
+| Launch | `/loopkit:launch` | what was planned checked against what is built, then, on your yes, open to the public |
 | Fix | `/loopkit:fix` | a bug from report to shipped fix |
 | Health | `/loopkit:health` | errors and broken paths since the last run, each with an action |
 | Support | `/loopkit:support` | open user cases, fixes first, reply drafts for you to send |
@@ -48,9 +51,18 @@ For the bundled stacks: Node 20.19+ or 22.12+ (the Python stack also needs uv). 
 
 `/loopkit:go` runs the stages in order and does not wait between them. Each command also works alone. Small changes skip straight to build.
 
+## What is new in 0.2.0
+
+- `/loopkit:launch`: opening to the public is its own step, with a checklist. Until then releases go to a closed address that strangers cannot use.
+- An owner list: everything only you can do or decide, asked before the build, slow outside reviews first.
+- A log of your own words (`.loopkit/notes/owner-said.md`), so a later choice does not drift from what you said.
+- Every report says, per line, "Seen working", "Tests only" or "Not checked". No clock-time promises.
+- Outside services get a local stand-in until the real account exists; payments stay behind a selling gate until verified (only your allow-listed accounts pass it, so checkout can be tried).
+- A project made with 0.1.x keeps working; `/loopkit:upgrade` adds the new keys and note.
+
 ## The first release
 
-From an empty folder the first release needs a few things only you can do. They are listed in the first reply, before any work:
+From an empty folder the first release needs a few things only you can do. They are listed in the first reply, before any work, as the owner list. The usual ones:
 
 - a private remote repository (a yes; it uses your `gh` sign-in)
 - a sign-in to the host (`npx vercel login`, or `fly auth login` for the Python stack)
@@ -116,6 +128,6 @@ claude --plugin-dir plugins/loopkit           # try it in one session without in
 
 Conventions for skills, helpers, hooks and the CLI: `docs/conventions.md`.
 
-## Limits of version 0.1
+## Limits of version 0.2
 
 Web apps only. One project per repository. No paid monitoring built in. Sending messages to users, moving money and destructive database changes always stay with you.

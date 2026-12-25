@@ -13,7 +13,8 @@ down so no later step guesses them.
 ## Reads
 
 The state file (key given, `launch` under `go`; else `KIT state list`): `## Goal`,
-`## Done means`, `## Decided - no`. Also `loopkit.config.json` and the profiles
+`## Done means`, `## Decided - no`. Also `loopkit.config.json`, with
+`project.prior` set that project's stack and settings, and the profiles
 in `${CLAUDE_PLUGIN_ROOT}/stacks/`. No goal written: run `/loopkit:idea` first,
 or ask for two sentences.
 
@@ -22,9 +23,14 @@ or ask for two sentences.
 1. `KIT stage set stack`. **Code already exists?** Then the stack is chosen. Do
    not scaffold or suggest a rewrite; record what is there, fill empty config
    values, stop.
+   **Earlier project** (`project.prior`): its stack and settings are the default.
+   This product still gets its own projects, keys and accounts under the same
+   owner, so spend shows per product; env files, ids and texts are never copied.
 2. **List what the product needs**, one line each, yes or no: stored data,
    sign-in, payments, email, background jobs, realtime, file uploads, AI or
-   other paid APIs, mobile app, public pages that search engines should find.
+   other paid APIs, mobile app, public pages that search engines should find,
+   and always CI on every branch and a closed address (the profile's "CI" and
+   "Closed address"): without them the first release is the first test.
    Also what the owner already knows and already pays for.
 3. **Compare** the profiles against that list. Read "When it fits" and "When it
    does not" first. Prefer the plainest option that covers the needs: each extra

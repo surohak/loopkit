@@ -1,6 +1,6 @@
 ---
 name: design
-description: Decide the look and the screens before building - brand words, colour, type and spacing tokens, a screen list and one reference screen. Use for "design the app", "what should it look like", "screens", "UI direction", "theme", "make it look good", or before building any user interface.
+description: Decide the look and the screens before building - brand words, rendered options to pick from, colour, type and spacing tokens, a screen list and one reference screen. Use for "design the app", "what should it look like", "screens", "UI direction", "theme", "make it look good", or before building any user interface.
 ---
 
 # design
@@ -13,7 +13,8 @@ being invented.
 ## Reads
 
 The state file (key given, `launch` under `go`): `## Goal`, `## Done means`,
-`## Decided - no`. Also `.loopkit/notes/design.md` if any, and the stack profile
+`## Decided - no`, `## Owner list` (how bold, sites they like). Also
+`.loopkit/notes/design.md` if any, and the stack profile
 (`.loopkit/stack.md`, else
 `${CLAUDE_PLUGIN_ROOT}/stacks/<stack.profile>.md`) for the component library and
 token format. No screens at all (an API, a command line tool): say so and go to
@@ -24,8 +25,10 @@ token format. No screens at all (an API, a command line tool): say so and go to
 1. `KIT stage set design`. **Existing look?** Tokens or components already in the
    project are the design. Write them down in the notes, add only what is
    missing, and change nothing the owner did not ask to change.
-2. **Brand words:** three or four that would change a choice ("calm, dense,
-   precise"), plus one thing it must not look like.
+2. **How bold, asked first** (from the owner list if already answered), then
+   **brand words:** three or four that would change a choice ("calm, dense,
+   precise"), plus one thing it must not look like. Under `go` and
+   not answered: take your recommendation, write `Decided:`.
 3. **Screen list.** Each screen: name, its one job, its main action, how a user
    gets there. A screen with two jobs is two screens, or one job too many.
    Include empty, loading and error states: that is where new products look broken.
@@ -33,10 +36,12 @@ token format. No screens at all (an API, a command line tool): say so and go to
    a role each (background, text, muted, primary, danger), one or two typefaces
    with a size scale, a spacing step, corner radius. Components use token names,
    never raw values, so one edit changes the whole product.
-5. **Taste choice.** If the owner gave no direction, show two or three token sets
-   on the same screen as a small preview and ask which. One question, one time.
-   Under `go`, do not wait: take your recommendation, write `Decided:` and a row
-   under `## Review later`.
+5. **Taste choice.** Show 3-5 rendered options that differ in structure and idea
+   (layout, navigation, the concept of the hero), not only in colour and type, on
+   one private page with your recommendation, and ask which. One question, one
+   time. Keep the other options until the picked one is live. Under `go`, do not
+   wait: take your recommendation, write `Decided:` and a row under
+   `## Review later`. An existing look or a clear direction skips this.
 6. **Reference screen first.** Build the most used screen, at phone width first,
    then wider. Use the profile's component library; write a new component only
    when none fits. Pages share one layout shell; never a new layout per page.
@@ -46,10 +51,21 @@ token format. No screens at all (an API, a command line tool): say so and go to
    locally" says (background, 60-second wait, stop it and its children). After the
    first run, check `AGENTS.md` and `CLAUDE.md` still hold the kit's rules.
    No browser: say "not looked at".
+8. **Compare with the pick.** Once the picked design is built and deployed, set it
+   beside the live page at phone and desktop width, in both themes, icons
+   included, and fix the drift. `ship` does this in its live look.
+
+## Public pages
+
+Each public page gets its own hero and pictures, named in the Done means, because
+a page left to chance ships as text on a blank box. Pictures are honest: a
+generated example is labelled, and no real business or person appears.
 
 ## Accessibility floor
 
-- Body text contrast at least 4.5:1, large text 3:1, muted text included.
+- Body text contrast at least 4.5:1, large text 3:1, muted text included. Test
+  it by script on every background, both themes, and look at numerals and prices
+  in the chosen font: a ratio does not show a digit that reads badly.
 - Touch targets at least 44 by 44 px on a phone.
 - Every control shows a focus ring and works by keyboard.
 - Every input has a label; an icon-only button has an accessible name.
@@ -77,6 +93,6 @@ Error messages say what happened and what to do.
 
 ## Ask the owner
 
-Only the direction (step 5) and anything that costs money (paid fonts, images,
+Only how bold and the pick (steps 2 and 5) and anything that costs money (paid fonts, images,
 icons). Spacing, shades and component choices are yours. Never use a real
 person's photo or another company's logo as filler.

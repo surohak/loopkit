@@ -13,7 +13,20 @@ Rules for every coding agent working in this repository. What the product is:
 - `.loopkit/state/<key>.md` : one file per task. Read it before resuming a task.
 - `.loopkit/traps.md` : risks this project has already paid for. Read before editing.
 - `.loopkit/records.jsonl` : decisions, releases, results.
+- `.loopkit/notes/owner-said.md` : the owner's words log. Add each product point they state; the newest line wins.
 - `.loopkit/local/` : this machine only, not committed.
+
+## Skill map
+
+Load the skill before that kind of work; a brief to a helper names it. At the start, add a row for each design, writing or marketing skill found installed. A state file records only skills that really loaded.
+
+| Kind of work | Skill |
+|---|---|
+| Idea, stack, design, plan | `loopkit:idea`, `loopkit:stack`, `loopkit:design`, `loopkit:plan` |
+| Build, check, release | `loopkit:build`, `loopkit:check`, `loopkit:ship` |
+| Open to the public | `loopkit:launch` |
+| A bug | `loopkit:fix` |
+| After launch | `loopkit:health`, `loopkit:support`, `loopkit:analytics`, `loopkit:learn` |
 
 ## Commands
 
@@ -40,9 +53,11 @@ hardcode one. An empty value means the project has no such step: skip it and say
    read. Anything that drops, renames or rewrites data waits for the owner with
    the exact plan.
 8. Plain words, result first, no internal ids in what the owner reads.
+9. Report split: every report of work says, per Done means line, "Seen working",
+   "Tests only" or "Not checked".
 
 ## Stages
 
-`start` > `idea` > `stack` > `design` > `plan` > `build` > `check` > `ship` > `live`.
+`start` > `idea` > `stack` > `design` > `plan` > `build` > `check` > `ship` > `launch` > `live`.
 The current one is `project.stage`; each stage sets its own name. Small changes
 skip the early stages.

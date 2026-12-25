@@ -62,6 +62,8 @@ Why: a wrong command fails later, far from here, so take them from the files.
 - **Already live?** If the app is in use, record `hosting.production_url` (ask
   for the address if the files do not show it). An empty value tells `ship`
   that nothing has ever been released, so it would set up a second host.
+  If strangers can use it, also `KIT config set production.public true`, or
+  releases are treated as going to a closed address.
 - If dependencies are installed, run `typecheck`, `lint` and `test` once, with a
   time limit, to prove the commands. A test that needs a database: check which
   one first, and skip it if it could be production. Never run `deploy` or

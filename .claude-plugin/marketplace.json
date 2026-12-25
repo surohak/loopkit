@@ -5,7 +5,7 @@
     {
       "name": "loopkit",
       "source": "./plugins/loopkit",
-      "description": "One flow for a full-stack project: idea, stack, design, build, ship, then health, support and analytics."
+      "description": "One flow for a full-stack project: idea, stack, design, build, ship, launch, then health, support and analytics."
     }
   ]
 }

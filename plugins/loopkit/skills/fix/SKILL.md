@@ -59,4 +59,5 @@ If it is costing money or locking users out right now, release the smallest off 
 - Users were hit: `kit record add incident --title "<bug and cause>" --src "<PR or commit>"`.
 - An intermittent problem is fixed only after watching it for a period you name.
 - A person is waiting: draft a reply (`loopkit:support`) once the repair is seen working. The owner sends it.
+- Report with the report split ("Seen working", "Tests only", "Not checked"), and name the stand-in if an outside service was faked.
 - Seen working and nothing open: `kit state close bug-<short-name>`.

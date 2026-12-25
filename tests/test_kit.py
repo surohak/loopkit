@@ -1,12 +1,31 @@
 import json
 import os
 import re
+import shutil
 import unittest
 
-from tests.support import KIT, PLUGIN, Temp
+from tests.support import KIT, PLUGIN, Temp, kit_module
 
 
-class InitTest(Temp):
+NEW_KEYS = (("project", "prior", ""), ("hosting", "preview_url", ""),
+            ("production", "public", False), ("limits", "margin_floor", 0))
+
+
+class Kit(Temp):
+    """Templates from a temp copy, with a stand-in owner's words log where the kit has none yet."""
+
+    def setUp(self):
+        super().setUp()
+        copy = os.path.join(self.base, "templates")
+        shutil.copytree(os.path.join(PLUGIN, "templates"), copy)
+        note = os.path.join(copy, "notes", "owner-said.md")
+        if not os.path.isfile(note):
+            with open(note, "w", encoding="utf-8") as handle:
+                handle.write("# stand-in\n")
+        self.env["LOOPKIT_TEMPLATES"] = copy
+
+
+class InitTest(Kit):
     def test_writes_files_and_fills_names(self):
         result = self.kit("init", "--name", 'Acme "Notes"')
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -14,7 +33,8 @@ class InitTest(Temp):
         self.assertEqual(config["project"]["name"], 'Acme "Notes"')
         with open(os.path.join(PLUGIN, ".claude-plugin", "plugin.json")) as handle:
             self.assertEqual(config["kit_version"], json.load(handle)["version"])
-        for name in ("AGENTS.md", "CLAUDE.md", ".loopkit/traps.md", ".loopkit/notes/context.md"):
+        for name in ("AGENTS.md", "CLAUDE.md", ".loopkit/traps.md", ".loopkit/notes/context.md",
+                     ".loopkit/notes/owner-said.md"):
             self.assertTrue(os.path.isfile(self.path(name)), name)
         self.assertNotIn("{{", self.read("AGENTS.md"))
         self.assertIn("wrote AGENTS.md", result.stdout)
@@ -48,7 +68,7 @@ class InitTest(Temp):
         self.assertEqual(os.listdir(self.dir), [])
 
 
-class CommandsTest(Temp):
+class CommandsTest(Kit):
     def test_runs_as_a_program(self):
         self.assertEqual(self.run_script(KIT, ["init"]).returncode, 0)
         self.assertEqual(self.run_script(KIT, ["stage"]).stdout, "start\n")
@@ -180,6 +200,51 @@ class CommandsTest(Temp):
         result = self.kit("doctor")
         self.assertEqual(result.returncode, 3)
         self.assertIn("plain ASCII", result.stdout)
+
+    def test_new_keys_are_written_with_empty_values(self):
+        self.init()
+        data = json.loads(self.read("loopkit.config.json"))
+        for group, key, empty in NEW_KEYS:
+            self.assertEqual(data[group][key], empty, key)
+            self.assertIs(type(data[group][key]), type(empty), key)
+
+    def test_a_template_hint_is_not_a_position(self):
+        text = "## Position\n\n<!-- per line: Seen working -->\n\n## Open questions\n"
+        self.assertEqual(kit_module.section(text, "Position"), "")
+        self.assertTrue(kit_module.is_closed(text.replace("-->", "-->\nDone")))
+
+    def test_launch_stage_follows_ship(self):
+        self.init()
+        self.assertEqual(kit_module.STAGES[-3:], ("ship", "launch", "live"))
+        self.assertEqual(self.kit("stage", "set", "launch").returncode, 0)
+        self.assertEqual(self.kit("stage").stdout.strip(), "launch")
+        self.assertEqual(self.kit("doctor").returncode, 0)
+
+    def test_an_older_project_stays_valid(self):
+        self.init()
+        data = json.loads(self.read("loopkit.config.json"))
+        for group, key, _ in NEW_KEYS:
+            del data[group][key]
+        self.write("loopkit.config.json", json.dumps(data))
+        good = self.kit("doctor")
+        self.assertEqual(good.returncode, 0, good.stdout)
+        os.unlink(self.path(".loopkit", "notes", "owner-said.md"))
+        self.assertIn(".loopkit/notes/owner-said.md", self.kit("doctor").stdout)
+        self.assertIn("wrote .loopkit/notes/owner-said.md", self.kit("init").stdout)
+        self.assertEqual(self.kit("config", "set", "production.public", "false").returncode, 0)
+        self.assertIs(json.loads(self.read("loopkit.config.json"))["production"]["public"], False)
+
+    def test_doctor_checks_the_new_keys(self):
+        self.init()
+        for key, bad, good in (("production.public", "yes", "true"), ("limits.margin_floor", "40", "0.4"),
+                               ("limits.margin_floor", "half", "0"),
+                               ("hosting.preview_url", "https://example.com", "https://closed.acme-notes.app")):
+            self.kit("config", "set", key, bad)
+            result = self.kit("doctor")
+            self.assertEqual(result.returncode, 3, (key, bad))
+            self.assertIn(key, result.stdout)
+            self.kit("config", "set", key, good)
+            self.assertEqual(self.kit("doctor").returncode, 0, (key, good))
 
 
 if __name__ == "__main__":

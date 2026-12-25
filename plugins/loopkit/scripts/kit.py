@@ -21,10 +21,10 @@ except ImportError:  # not available everywhere; records are then written withou
 
 CONFIG_NAME = "loopkit.config.json"
 KIT_DIR = ".loopkit"
-STAGES = ("start", "idea", "stack", "design", "plan", "build", "check", "ship", "live")
+STAGES = ("start", "idea", "stack", "design", "plan", "build", "check", "ship", "launch", "live")
 FLOWS = ("pr", "direct")
 RECORD_TYPES = ("decision", "release", "result", "experiment", "support", "incident")
-NOTE_FILES = ("context.md", "architecture.md", "commands.md", "troubleshooting.md")
+NOTE_FILES = ("context.md", "architecture.md", "commands.md", "troubleshooting.md", "owner-said.md")
 PLUGIN_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$")
 TRAP_HEADER = "| area | rule | why | added |\n|---|---|---|---|"
@@ -180,7 +180,7 @@ def is_older(project_version, current):
 # ---------- state files ----------
 
 def section(text, heading):
-    """The body under a `## heading`, up to the next `## ` heading."""
+    """The body under a `## heading`, up to the next `## ` heading; HTML comments are template hints."""
     body, inside = [], False
     for line in text.splitlines():
         if line.startswith("## "):
@@ -190,7 +190,7 @@ def section(text, heading):
             continue
         if inside:
             body.append(line)
-    return "\n".join(body).strip()
+    return re.sub(r"<!--.*?-->", "", "\n".join(body), flags=re.S).strip()
 
 
 def header(text):
@@ -614,7 +614,7 @@ def check_project(root):
                 "git.main", "git.flow", "hosting", "production", "data", "limits"):
         if lookup(data, key) in (None, ""):
             problems.append("config: %s is missing" % key)
-    for key in ("data.support_inbox", "hosting.production_url"):
+    for key in ("data.support_inbox", "hosting.production_url", "hosting.preview_url"):
         why = address_problem(lookup(data, key))
         if why:
             problems.append("config: %s %s" % (key, why))
@@ -624,6 +624,14 @@ def check_project(root):
     flow = lookup(data, "git.flow")
     if flow and flow not in FLOWS:
         problems.append("config: git.flow must be pr or direct")
+    # keys added in 0.2.0 may be absent; only a value of the wrong kind is a problem
+    public = lookup(data, "production.public")
+    if public is not None and not isinstance(public, bool):
+        problems.append("config: production.public must be true or false")
+    floor = lookup(data, "limits.margin_floor")
+    if floor is not None and (isinstance(floor, bool) or not isinstance(floor, (int, float))
+                              or not 0 <= floor < 1):
+        problems.append("config: limits.margin_floor must be a share from 0 to below 1")
     wanted = ["AGENTS.md", "CLAUDE.md", KIT_DIR + "/traps.md"]
     wanted += ["%s/notes/%s" % (KIT_DIR, n) for n in NOTE_FILES]
     problems += ["file missing: %s" % n for n in wanted if not os.path.isfile(os.path.join(root, n))]

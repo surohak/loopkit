@@ -15,13 +15,17 @@ NAME = "session_start"
 MAX_STATES = 8
 RULES = [
     "Done means first: relied-on work starts with 1-4 lines of what a user does and sees; a separate checker gets only those.",
-    "Ask the owner only for money, outward or irreversible steps, a real taste or strategy choice, or a fact only they have; otherwise write `Decided: X, why`.",
+    "Ask the owner only for money, outward or irreversible steps, a real taste or strategy choice, or a fact only they have; otherwise write `Decided: X, why` and tell them.",
     "Seen it work before \"done\": merged is not deployed; anything unchecked is \"not verified\".",
     "A turn ends done, waiting with a bounded wait, or blocked on the owner's item.",
     "What the owner did not say is marked `Assumed:`; nothing they gave is cut without naming it first.",
     "Size the work first: small (just do it), medium (short plan in the state file), large (full path).",
     "Secrets are never printed, copied or committed; production data is read-only unless the owner says otherwise.",
     "Plain words, result first, no internal ids in what the owner reads.",
+    "No clock-time promises: say what is waited on and what happens next.",
+    "A report of work says per Done means line: \"Seen working\", \"Tests only\" or \"Not checked\".",
+    "A product point the owner states goes in `.loopkit/notes/owner-said.md` in their words; the newest line wins.",
+    "An automated send, submit, pay or post runs only behind a script that first reads what already went out and logs what goes.",
 ]
 
 
@@ -86,7 +90,8 @@ def build_context(root):
 def main(event):
     root = common.project_root(event)
     if root is None:
-        context = "loopkit is installed; this folder is not set up yet, and /loopkit:start sets it up."
+        context = ("loopkit is installed, but this project does not use it; set it up with /loopkit:start "
+                   "only when the owner asks for it.")
     else:
         if common.switched_off(root, NAME):
             context = None

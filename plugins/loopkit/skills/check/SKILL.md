@@ -1,6 +1,6 @@
 ---
 name: check
-description: Runs the checks a change must pass before it leaves (its own tests, types, lint, build, the project's known traps, a secret look and a page look). Use for "check this", "is it ready?", "test before shipping", "review my change", and after loopkit:build.
+description: Runs the checks a change must pass before it leaves (its own tests, types, lint, build, the project's known traps, a secret look, a page look, and an attack review for risky areas). Use for "check this", "is it ready?", "test before shipping", "review my change", and after loopkit:build.
 ---
 
 # check: before it leaves
@@ -26,7 +26,9 @@ Checks are slow, so finish editing first. In this order:
 3. **Lint**: `kit cmd lint`.
 4. **Build**: `kit cmd build`, when it is cheap (a few minutes) or the change touches config, dependencies or routing. A host that builds on deploy will catch build errors later, but not before users wait on it.
 
-A fix after a red check: rerun the failed one, plus any check the fix could affect.
+Judge each by its real exit status and its test counts, never by piped or filtered text: a pipe returns the last command's status. No tests matched is not a pass.
+
+A fix after a red check: rerun the failed one, plus any check the fix could affect. A new guard test is shown to run in CI and in the release check (find it by name in that run's output): a guard nothing runs guards nothing.
 
 **A check that cannot run now** (a machine queue, a guard outside the kit, a missing tool): wait once, up to a limit you state (10 minutes unless it normally takes longer), then record it as `NOT RUN` with the reason and carry on. Never report it as passed, because someone will rely on that word. Where this machine queues heavy checks, chain the ones above into one command so they wait once, and read each result.
 
@@ -44,15 +46,27 @@ Read the diff for keys, tokens, passwords, connection strings, `.env` files and 
 
 ## 5. Page look (visible changes only)
 
-Start the dev server (or the built app) only against safe data (never production), in the background: wait up to 60 seconds for the port, and stop it after the look. Open the page at about 375 px and 1440 px wide, reached the way a user would reach it (menu, link). Look for: sideways scroll, clipped or overlapping text, broken images, unreadable contrast, buttons too small to tap, an empty and an error state, and addresses or links holding anything but plain ASCII (a look-alike at sign or dot arrives with pasted text and makes a dead link; fix it in the visible text and the link). Also open the browser console. No browser tool, no safe data or a server that cannot start in time: write "page NOT RUN" with the reason rather than assume.
+Start the dev server (or the built app) only against safe data (never production), in the background: wait up to 60 seconds for the port, and stop it after the look. Open the page at about 375 px and 1440 px wide, plus the narrowest width it must support (about 320 px), with long names and long text in it, reached the way a user would reach it (menu, link). Take screenshots and open them yourself: a walk that asserts text does not see clipping. Look for: sideways scroll, clipped or overlapping text, broken images, unreadable contrast, buttons too small to tap, an empty and an error state, and addresses or links holding anything but plain ASCII (a look-alike at sign or dot arrives with pasted text and makes a dead link; fix it in the visible text and the link). Also open the browser console. No browser tool, no safe data or a server that cannot start in time: write "page NOT RUN" with the reason rather than assume.
 
-## 6. A second pair of eyes (only for risk)
+## 6. Real-input walk (a change that takes or produces something)
 
-For changes to money, sign-in, permissions, data deletion or migrations, give the diff to the `loopkit:reviewer` helper. Fix a finding that holds up; say why you reject one. Skip for ordinary changes.
+Sign in with the test account, give it a real file of real size (made-up content), and compare each produced thing with the original. Tiny samples pass where real ones time out, get cut or lose quality.
+
+## 7. Public text
+
+For public pages and other published words, list each claim with the code that makes it true (`path:line`) before it is published. A claim with no such line is removed or rewritten.
+
+## 8. Attack review (only for risk)
+
+For money, sign-in, personal data, deletion, public pages, agent or API access, and migrations: give the diff to the `loopkit:reviewer` helper in **attack** mode with a threat list (who could try what). It reports every finding above its confidence bar. Fix each that holds up, say why you reject one, then run it again after the fixes and once more after the merge, because both can open a new hole. Skip for ordinary changes.
 
 ## Result
 
-Write under `## Position` of the state file (the one you were given, `launch` under `go`): each check as passed, failed (old failure, named), skipped (the project has none) or NOT RUN (why), and the traps quoted. Then:
+Write under `## Position` of the state file (the one you were given, `launch` under `go`):
+- each check as passed, failed (old failure, named), skipped (the project has none) or NOT RUN (why), and the traps quoted;
+- the report split, one line per Done means line: **Seen working**, **Tests only** or **Not checked**, so nobody reads a green test as a working product.
+
+Then:
 - Nothing red: hand to `loopkit:ship`, naming any NOT RUN.
 - Red and yours: fix it (`loopkit:build` rules) and check again. A red check is work, not a report.
 - Cannot be fixed without the owner (money, a product choice, a missing secret): write it under `## Open questions` and ask.

@@ -1,13 +1,13 @@
 ---
 name: go
-description: Takes a one-line idea to a live app with one approval, running every loopkit stage and batch in order, and resumes an interrupted loopkit run. Use for "/loopkit:go <idea>", "take this idea to a live app", "make me an app that...", "resume the loopkit run".
+description: Takes a one-line idea to a live app with one approval to build and one yes to open it to the public, running every loopkit stage and batch in order, and resumes an interrupted loopkit run. Use for "/loopkit:go <idea>", "take this idea to a live app", "make me an app that...", "resume the loopkit run".
 ---
 
-# go: idea to live, one approval
+# go: idea to live
 
 The owner's words for this run: $ARGUMENTS
 
-The owner says yes once, then the work runs to the end. Every extra question costs them hours of waiting, and every skipped check costs them a broken release.
+The owner says yes once, then the work runs to the end; opening to the public is the one later yes. Every extra question costs them hours of waiting, and every skipped check costs them a broken release.
 
 `kit` below means `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/kit.py"`. Run each stage by calling its skill with the Skill tool (`loopkit:<name>`), and follow that skill. Each stage skill sets `project.stage` itself.
 
@@ -19,7 +19,7 @@ Size the ask first, because the full path is too heavy for a small change:
 
 | Size | Looks like | Path |
 |---|---|---|
-| Small | a fix, a text or one component in a working project | Done means, then build, check, ship. The ask itself covers its release. No start list unless money or a data change is involved |
+| Small | a fix, a text or one component in a working project | Done means, then build, check, ship. The ask itself covers its release, so no second yes. No start list unless money or a data change is involved |
 | Medium | one feature in a working project | short start list, plan in the state file, build, check, ship |
 | Large | a new project, or a change across data, screens and payments | every stage below |
 
@@ -27,26 +27,31 @@ A bug report goes to `loopkit:fix` instead.
 
 ## 2. The start list (your FIRST reply)
 
-Reply with this before any file change, then wait for the go. One exception: the first message already gives the go (or says not to ask) and answers what the list would ask, from the spend limit and the questions ("take the defaults" answers them) to where users write. Then print the list with their answers filled in and carry on in the same turn, because a wait there asks for a yes they already gave. What they did not cover and that costs money or cannot be undone still waits.
+**An earlier project to follow.** When the owner's words or the machine's notes point to one and do not name it, ask "same as which project?" once, alone. When it is known, read its notes, state files, owner's words log (`.loopkit/notes/owner-said.md`) and Decided - no before you ask anything else, and ask nothing they already answer. Reading only.
 
-The list is the one moment the owner can steer for free. For a new project, read the profile in `${CLAUDE_PLUGIN_ROOT}/stacks/` you expect to use, whole. A product with no database or sign-in uses the same profile without that part.
+Reply with the start list before any file change, then wait for the go. One exception: the first message already gives the go (or says not to ask) and answers what the list would ask, from the spend limit and the questions ("take the defaults" answers them) to where users write. Then print the list with their answers filled in and carry on in the same turn, because a wait there asks for a yes they already gave. What they did not cover and that costs money or cannot be undone still waits.
 
-1. **Done means**: 1-4 lines of what a user does and sees.
-2. **Batches, in order**: each one something that can ship and be looked at. Provisional for a new project; `plan` may re-cut it.
-3. **Spend limit**: dollars per batch and in total, for paid services and paid calls. 0 if nothing needs paying.
-4. **Questions**: at most three you actually ask, each with the default you take if they say only "go". Every other choice (stack, look, sign-in, payments, hosting) is listed as a default.
-5. **Only you can do this**: for each outside service (hosting, database, sign-in provider, payments, email, file storage, any AI or other paid API): the account or sign-in, the key and where it goes, a rough monthly cost marked approximate. Always ask where users should write (it goes on the page, and it is not one of the three questions; a placeholder or example address is no contact yet), and whether you may create a private remote repository and a test account.
-6. `Assumed:` lines for anything they did not say that costs money or days.
+The list is the one moment the owner can steer for free. For a new project, read the profile in `${CLAUDE_PLUGIN_ROOT}/stacks/` you expect to use, whole, and `owner-list.md` beside this file. A product with no database or sign-in uses the same profile without that part.
 
-End with: one go covers every batch, releases to production, additive database changes, and spend inside the limit.
+1. **Restated idea**: the whole flow in the owner's own words, 3-6 lines, so a misreading shows before it is built.
+2. **Proposals**: every product choice they did not state (form: site, app or extension; platform; accounts; payments; a waiting list or staged release; price), each marked "proposal" with its default. The go covers the ones shown; none becomes a decision silently. One that changes the product's form is a question.
+3. **Done means**: 1-4 lines of what a user does and sees.
+4. **Batches, in order**: each can be shipped and looked at. Plan the full product they described, in parallel batches at agent pace. No waiting list, tester phase or cut-down first version unless they ask; you may name a cheaper test in one line. Provisional for a new project; `plan` may re-cut.
+5. **Spend limit**: dollars per batch and in total, for paid services and paid calls. 0 if nothing needs paying.
+6. **Questions**: at most three you actually ask, each with the default you take if they say only "go".
+7. **Only you can do this**: the owner list, in `owner-list.md` order and form. A question it asks (such as where users write) is not one of the three. If helpers or new sessions need the owner's own typed words, a trusted folder or a click, give the exact line or step here.
+8. `Assumed:` lines for anything else they did not say that costs money or days.
+
+End with: one go covers every batch, releases to a closed address, additive database changes, spend inside the limit and the proposals shown. Opening to the public is asked separately.
 
 ## 3. After the go
 
-1. Check sign-ins now (`gh auth status` if a remote is planned, and the stack profile's "Sign-in check"). For each missing one, give one line with the exact command the owner runs, then carry on with everything that does not need it.
-2. `loopkit:start`. Then `kit state new launch --title "<idea>"` (skip if it exists). Write Done means, `## Decided` (answers and defaults) and `## Assumed`, and set `kit config set limits.spend_per_batch_usd N` and `limits.spend_total_usd N` to the approved numbers.
+1. Test every sign-in and every key with a free call, as `owner-list.md` says (and the stack profile's "Sign-in check"). For each that fails, give one line with the exact command the owner runs, then carry on with everything that does not need it.
+2. `loopkit:start`. Then `kit state new launch --title "<idea>"` (skip if it exists). Write Done means, `## Decided` (answers, proposals, defaults), `## Assumed` and `## Owner list`. Set `kit config set limits.spend_per_batch_usd N` and `limits.spend_total_usd N` to the approved numbers, and `project.prior` if there is an earlier project. Add a Skill map row in `AGENTS.md` for each design, writing or marketing skill found installed.
 3. `loopkit:idea`, `loopkit:stack`, `loopkit:design`, `loopkit:plan`, all with the key `launch`. Under `go` they do not wait for an answer: they take the default, write `Decided:` and a row under `## Review later`. A re-cut of batches that keeps Done means and the limit needs no new go.
-4. For each batch: `loopkit:build`, `loopkit:check`, `loopkit:ship` (the first release follows `skills/ship/first-release.md`). Then update `## Position` with "batch N of M", a `Spend:` line and the next step, and start the next batch in the same turn.
-5. After the last batch, give the `loopkit:checker` helper the product lines from `## Done means` and the production URL. All pass: copy what still waits on the owner from `## Open questions` into `.loopkit/notes/context.md` under "Waiting on the owner" (add the heading if missing), `kit state close launch`, commit both, and write the final report. Otherwise fix what failed, or report what is left and leave the file open.
+4. Batch 0 is yours alone (see `plan`). For each batch: `loopkit:build`, `loopkit:check`, `loopkit:ship` (the first release follows `skills/ship/first-release.md`). Batches the plan marks parallel are started together. Then update `## Position` with "batch N of M", the report split, a `Spend:` line and the next step, and go on in the same turn.
+5. Not open yet: after the last batch is shipped to the closed address, hand to `loopkit:launch`. It audits, opens the product and closes the `launch` state file.
+6. A project already open (`production.public` true) has nothing to launch: give the `loopkit:checker` helper the lines from `## Done means` and the production URL. All pass: copy what still waits on the owner into `.loopkit/notes/context.md` under "Waiting on the owner" (add the heading if missing), `kit state close launch`, commit both, and report. Otherwise fix, or report what is left and leave the file open.
 
 A question the start list settled is never asked a second time.
 
@@ -63,9 +68,13 @@ While `builder` helpers run, ask nothing: a question box freezes the session and
 
 Every wait (a command, an install, a deploy, a helper, a sign-in) has a time limit and an exit for success, failure and time out. A pull request with no checks configured is merged after the local check passes. Never end a turn idle with a step open.
 
+**Before many helpers**, read usage or limits if the harness shows them, and write the state file first, so a cut-off loses nothing. If in-harness helpers are the only ones allowed (the line from item 7 is missing), use those.
+
+**Reporting while running.** When a wait passes about five minutes, one short line: the cause and the new plan. Never promise a clock time for anything that depends on a queue or another party. Send one notification, if the harness can, when the work is finished or the owner's step is ready. Do not relay helper chatter.
+
 ## Resume
 
-Read the run file (`kit state path launch`): Done means, Plan, Decided, Decided - no, Position, Open questions. Check what really exists (git log, open pull requests, the live URL) before trusting Position, because a break can land between a step and its note. Continue from the first unfinished step; `kit stage` shows which stage was running. The earlier go still holds for work and limits inside it. If `launch` is closed, new words are new work: size them from step 1.
+Read the run file (`kit state path launch`): Done means, Plan, Owner list, Decided, Decided - no, Position, Open questions, and the owner's words log (the newest line wins). Check what really exists (git log, open pull requests, the live URL) before trusting Position, because a break can land between a step and its note. Continue from the first unfinished step; `kit stage` shows which stage was running. A `Launch:` line in Position means continue in `loopkit:launch`. The earlier go still holds for work and limits inside it. If `launch` is closed, new words are new work: size them from step 1.
 
 ## How the owner stops it
 
@@ -73,10 +82,12 @@ They say "stop" (or press Esc). Finish or safely abandon the step in hand (never
 
 ## The final report
 
-- What is live, with the URL, and each Done means line as PASS, FAIL or NOT CHECKED.
+`loopkit:launch` writes it when it runs. Otherwise:
+
+- What is deployed, with the URL, and the report split per Done means line.
 - Spend against the limit.
 - `## Review later` rows, shortly, and anything still waiting on the owner.
 - After launch: `/loopkit:health` (errors since the last run), `/loopkit:support` (user cases, reply drafts), `/loopkit:analytics` (sign-ups and use against the last period). For each, one line on what it can see in this project and what it cannot.
 - No contact on the page, or only a placeholder: say "users cannot reach you", ask for an address, and do not report support as working.
 
-Say "done" only when every Done means line passed.
+Say "done" only when every Done means line was seen working.

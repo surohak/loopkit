@@ -2,6 +2,12 @@
 
 Each release lists what changed in the kit and, under "Project files", what `/loopkit:upgrade` changes in a project written by an older version.
 
+## 0.2.1
+
+- The owner no longer types skill names: a hook reads each message and, when it clearly fits one skill, tells the session to load it first. "continue" resumes an open run. It is silent in projects that do not use the kit, except a product idea in a fresh empty folder, which starts `go`.
+
+Project files: no changes.
+
 ## 0.2.0
 
 Closes the places where the owner still had to step in between an idea and a product open to the public.

@@ -78,7 +78,7 @@ Read the run file (`kit state path launch`): Done means, Plan, Owner list, Decid
 
 ## How the owner stops it
 
-They say "stop" (or press Esc). Finish or safely abandon the step in hand (never leave a half-applied database change or a half-done release), tell running helpers to stop, write `## Position` with what is done, what is half done and the next step, and say how to resume: `/loopkit:go`.
+They say "stop" (or press Esc). Finish or safely abandon the step in hand (never leave a half-applied database change or a half-done release), tell running helpers to stop, write `## Position` with what is done, what is half done and the next step, and say how to resume: just "continue" (or `/loopkit:go`).
 
 ## The final report
 

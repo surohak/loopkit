@@ -51,6 +51,10 @@ For the bundled stacks: Node 20.19+ or 22.12+ (the Python stack also needs uv). 
 
 `/loopkit:go` runs the stages in order and does not wait between them. Each command also works alone. Small changes skip straight to build.
 
+## No skill names to type
+
+Say what you want in plain words. A small hook reads each message, and when it clearly fits one skill ("this is broken", "ship it", "where are we at", or "continue" while a run is open) it tells the session to load that skill first. Unclear messages are left alone. It is silent in projects that do not use the kit, with one exception: a product idea typed in a fresh, empty folder starts `go`. Switch it off per project with `route_prompt` in `.loopkit/local/hooks-off`.
+
 ## What is new in 0.2.0
 
 - `/loopkit:launch`: opening to the public is its own step, with a checklist. Until then releases go to a closed address that strangers cannot use.

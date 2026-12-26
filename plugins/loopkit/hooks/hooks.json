@@ -1,5 +1,5 @@
 {
-  "description": "loopkit: project picture at start, guards for risky commands and question boxes, state file reminder",
+  "description": "loopkit: project picture at start, skill routing from plain words, guards for risky commands and question boxes, state file reminder",
   "hooks": {
     "SessionStart": [
       {
@@ -9,6 +9,18 @@
             "command": "python3",
             "args": ["-I", "-B", "${CLAUDE_PLUGIN_ROOT}/scripts/hooks/session_start.py"],
             "timeout": 10
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": ["-I", "-B", "${CLAUDE_PLUGIN_ROOT}/scripts/hooks/route_prompt.py"],
+            "timeout": 5
           }
         ]
       }

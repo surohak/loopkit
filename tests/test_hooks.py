@@ -1,12 +1,14 @@
+import importlib
 import json
 import os
+import re
 import shutil
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 
 from tests.support import PLUGIN, RANDOM, SCRIPTS, Temp, call, fake
 
-HOOKS = ("session_start", "guard_bash", "question_gate", "edit_note", "stop_check")
+HOOKS = ("session_start", "guard_bash", "question_gate", "edit_note", "stop_check", "route_prompt")
 
 
 class HookCase(Temp):
@@ -54,10 +56,13 @@ class NoConfigTest(HookCase):
                                      "tool_input": {"questions": [{"question": "Tabs or spaces?"}]}}),
                   ("stop_check", {"hook_event_name": "Stop", "stop_hook_active": False}),
                   ("edit_note", {"tool_name": "Edit", "tool_input": {"file_path": self.path("app.py")}})]
+        self.write("package.json", "{}")  # an existing project: an idea must not steer it
+        cases += [("route_prompt", {"prompt": prompt})
+                  for prompt in ("I have an idea, build me a new app", "fix this bug", "continue")]
         for name, extra in cases:
             with self.subTest(hook=name, payload=extra):
                 self.assertIsNone(self.hook(name, self.event(**extra)))  # hook() also asserts exit 0
-        self.assertEqual(os.listdir(self.dir), [])
+        self.assertEqual(os.listdir(self.dir), ["package.json"])
 
 
 class SessionStartTest(HookCase):
@@ -319,6 +324,119 @@ class StopCheckTest(HookCase):
         self.assertIsNone(self.stop())
         os.unlink(self.path("loopkit.config.json"))
         self.assertIsNone(self.stop())
+
+
+class RoutePromptTest(HookCase):
+    def route(self, prompt, cwd=None):
+        """The skill the router names, or None when it is silent."""
+        output = call("route_prompt", self.event(prompt=prompt, cwd=cwd or self.dir), self.env)
+        if output is None:
+            return None
+        inner = output["hookSpecificOutput"]
+        self.assertEqual(inner["hookEventName"], "UserPromptSubmit")
+        return re.search(r"`loopkit:(\w+)`", inner["additionalContext"]).group(1)
+
+    def expect(self, cases):
+        for prompt, skill in cases:
+            with self.subTest(prompt=prompt):
+                self.assertEqual(self.route(prompt), skill)
+
+    def test_runs_as_a_program(self):
+        self.init()
+        output = self.hook("route_prompt", self.event(prompt="ship it"))
+        self.assertIn("`loopkit:ship`", output["hookSpecificOutput"]["additionalContext"])
+        for raw in ("", "not json", "[1]", '{"prompt": 5}'):
+            self.assertIsNone(self.hook("route_prompt", None, raw=raw), raw)
+
+    def test_every_routed_skill(self):
+        self.init()
+        self.expect([
+            ("How many sign-ups this week?", "analytics"), ("analytics", "analytics"),
+            ("build the next batch", "build"), ("Is it ready?", "check"),
+            ("What should it look like?", "design"), ("This is broken, the total is off", "fix"),
+            ("Make me an app that tracks plants", "go"), ("run a health check", "health"),
+            ("I have an idea for reminders", "idea"), ("ok, launch", "launch"),
+            ("I already told you, use metric units", "learn"), ("make a plan for exports", "plan"),
+            ("Ship it!", "ship"), ("deploy", "ship"), ("Which database should this use?", "stack"),
+            ("What\u2019s left?", "status"), ("status please", "status"), ("check the inbox", "support"),
+            ("please upgrade loopkit", "upgrade"),
+        ])
+
+    def test_the_specific_skill_wins(self):
+        self.init()
+        self.expect([
+            ("implement this: the date is not working", "fix"), ("fix this and ship it", "fix"),
+            ("ship it and open it to the public", "launch"), ("go live, deploy it", "launch"),
+            ("a user wrote that export does not work", "support"),
+            ("users say something is broken", "health"),
+            ("why does this keep happening, it is broken", "learn"),
+            ("I want to build the next batch", "build"),
+            ("It's not perfect, ship it", "ship"),
+        ])
+
+    def test_silent_in_a_kit_project(self):
+        self.init()
+        self.expect([(prompt, None) for prompt in (
+            "/loopkit:ship", "/clear", "", "   ", "<task-notification>ship it</task-notification>",
+            "make a plan and check the inbox",  # a tie
+            "don't ship it yet", "do not deploy this",
+            "Thanks, that reads well.", "Rename the settings screen heading to Preferences",
+            "add the new product photos to the gallery", "the release notes mention the support team",
+            "update the kitchen page", "x" * 2000 + " ship it",
+        )])
+
+    def test_nudge_needs_an_open_run(self):
+        self.init()
+        self.assertIsNone(self.route("continue"))
+        self.kit("state", "new", "login", "--title", "Sign in")
+        self.assertIsNone(self.route("continue"))  # another task is not a run
+        self.kit("state", "new", "launch", "--title", "Notes app")
+        self.expect([(prompt, "go") for prompt in ("continue", "go on", "Next.", "resume", "ok, keep going")])
+        self.assertIsNone(self.route("what comes next in the list"))
+        self.kit("state", "close", "launch")
+        self.assertIsNone(self.route("continue"))
+
+    def test_off_switch(self):
+        self.init()
+        self.off("route_prompt")
+        self.assertIsNone(self.route("ship it"))
+
+    def test_fresh_folder(self):
+        idea = "I want to build a plant tracker"
+        self.assertEqual(self.route(idea), "go")
+        self.assertIsNone(self.route("What time zone is this log in?"))
+        self.assertIsNone(self.route("ship it"))
+        self.write("README.md", "# x\n")
+        os.makedirs(self.path(".git"))
+        self.assertEqual(self.route("build me a new app"), "go")
+
+    def test_not_fresh(self):
+        idea = "build me a new app"
+        for name in ("package.json", "requirements.txt", "AGENTS.md", "CLAUDE.md", "main.py",
+                     ".claude/x", "src/a", "other-repo/a"):
+            with self.subTest(entry=name):
+                self.write(name, "")
+                self.assertIsNone(self.route(idea))
+                shutil.rmtree(self.dir)
+                os.makedirs(self.dir)
+        for number in range(8):
+            self.write("note%d.md" % number, "")
+        self.assertIsNone(self.route(idea))
+
+    def test_new_folder_inside_a_project(self):
+        os.makedirs(self.path(".git"))
+        os.makedirs(self.path("empty"))
+        self.assertIsNone(self.route("build me a new app", cwd=self.path("empty")))
+
+    def test_every_skill_is_routed_or_listed(self):
+        self.route("hello")  # puts the hooks folder on the import path
+        router = importlib.import_module("route_prompt")
+        routed = set(router.PHRASES)
+        self.assertEqual(routed & set(router.NOT_ROUTED), set())
+        skills = os.path.join(PLUGIN, "skills")
+        folders = {n for n in os.listdir(skills) if os.path.isdir(os.path.join(skills, n))}
+        self.assertEqual(routed | set(router.NOT_ROUTED), folders)
+        self.assertLessEqual(set(router.ALONE) | {s for pair in router.BEATS for s in pair}, routed)
 
 
 if __name__ == "__main__":

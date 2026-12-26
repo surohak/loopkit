@@ -147,6 +147,10 @@ Said once here; a skill names the rule instead of restating it.
 
 A machine can have guards of its own that refuse or queue commands. So: project commands are package scripts or the plain tool form, one command per call; `config set` takes one value per call. A call refused because of words inside a value is redone as an edit of the file with the edit tool. A guard that names a wrapper is obeyed, and the wrapped form is what gets saved in `commands.*`.
 
+## Skill routing
+
+The owner never types a skill's name. `scripts/hooks/route_prompt.py` (on each prompt) matches plain words against a table of trigger phrases and adds one line naming the skill to load; a tie or an unclear message adds nothing, and so does a typed command. It is silent in projects that do not use the kit, except a fresh empty folder where the message reads like a product idea, which goes to `go`. A new skill gets phrases in the table, or a place in its not-routed list (a test checks this).
+
 ## Writing a skill
 
 - Frontmatter: `name`, `description` (what it does and when to use it, with the words a user would type).
@@ -157,7 +161,7 @@ A machine can have guards of its own that refuse or queue commands. So: project 
 ## Writing a hook
 
 - Reads the event JSON on stdin; Python 3 standard library only; finishes in under 2 seconds; never crashes the session (any error exits 0 silently). The one exception is the check before a push, which may take up to 8 seconds and then asks instead of passing.
-- Does nothing in a folder without `loopkit.config.json`, except the start text's one-line note.
+- Does nothing in a folder without `loopkit.config.json`, except the start text's one-line note and the router's route to `go` in a fresh empty folder.
 - A hook that stops something says why in one sentence and how to proceed. It refuses at most once for the same thing; after that the person at the keyboard is asked to confirm. A secret found in a push is the example: blocked with file and line, and only a person can let it through.
 - A hook can be switched off per project by a line with its name in `.loopkit/local/hooks-off`.
 
